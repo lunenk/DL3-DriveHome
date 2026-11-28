@@ -37,14 +37,20 @@ jobs:
           KEYSTORE_B64: ${{ secrets.DRIVE_HOME_KEYSTORE_B64 }}
         run: |
           set -eu
-          if [ -z "$KEYSTORE_B64" ]; then
-            echo "::warning::DRIVE_HOME_KEYSTORE_B64 is not set; skipping the signed build (see AGENTS.md)."
-            exit 0
-          fi
-          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/drive-home.keystore"
-          export DEBUG_KEYSTORE="$RUNNER_TEMP/drive-home.keystore"
           export PLATFORM_JAR="$ANDROID_HOME/platforms/android-19/android.jar"
           export BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          export DEBUG_KEYSTORE="$RUNNER_TEMP/drive-home.keystore"
+          if [ -z "$KEYSTORE_B64" ]; then
+            # No secret: build with a throwaway key so an agent can re-sign it with the private key repo's
+            # tools/resign_apk.py (AGENTS.md). [commit-apk] commits it as out/DriveHome-ci-unsigned.apk.
+            echo "::warning::DRIVE_HOME_KEYSTORE_B64 is not set; building with a throwaway key (re-sign before release)."
+            bash android-launcher/build.sh
+            mv android-launcher/out/DriveHome-debug.apk android-launcher/out/DriveHome-ci-unsigned.apk
+            sha256sum android-launcher/out/DriveHome-ci-unsigned.apk
+            echo "UNSIGNED=1" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > "$DEBUG_KEYSTORE"
           bash android-launcher/build.sh
           "$BUILD_TOOLS/apksigner" verify --print-certs android-launcher/out/DriveHome-debug.apk \
             | grep -q 'SHA-256 digest: 2851e9bb4e82b5aea7aec30a0c0078efa55d2c67ae88f28e708630cc6c55f018'
@@ -61,6 +67,17 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add android-launcher/out/DriveHome-debug.apk
           git commit -m "Drive Home: APK built by CI run $GITHUB_RUN_ID from $GITHUB_SHA" || exit 0
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${GITHUB_REF_NAME}"
+      - name: Commit the throwaway-key APK for re-signing
+        if: env.UNSIGNED == '1' && github.event_name == 'push' && contains(github.event.head_commit.message, '[commit-apk]')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f android-launcher/out/DriveHome-ci-unsigned.apk
+          git commit -m "Drive Home: throwaway-key APK built by CI run $GITHUB_RUN_ID from $GITHUB_SHA (re-sign before release)" || exit 0
           git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${GITHUB_REF_NAME}"
       - uses: actions/upload-artifact@v4
         if: env.SIGNED == '1'

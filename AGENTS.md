@@ -16,7 +16,7 @@
 
 1. 소스를 고치고 `android-launcher/AndroidManifest.xml`의 versionName/versionCode를 올린 뒤 `claude/…` 같은 작업 브랜치에 push합니다. CI가 JVM 검사를 하고 APK를 빌드합니다.
 2. 서명: Actions secret `DRIVE_HOME_KEYSTORE_B64`가 있으면 커밋 메시지에 `[commit-apk]`를 넣어 CI가 서명 APK를 커밋하게 합니다.
-   secret이 없으면 CI 산출물이나 직접 빌드한 APK를 `python3 ~/dl3-signing-keys/tools/resign_apk.py drive-home in.apk android-launcher/out/DriveHome-debug.apk`로 서명합니다(키 저장소 README 참고).
+   secret이 없으면 `[commit-apk]` 푸시에서 CI가 임시 키로 빌드한 `android-launcher/out/DriveHome-ci-unsigned.apk`를 커밋합니다. 그 APK나 직접 빌드한 APK를 `python3 ~/dl3-signing-keys/tools/resign_apk.py drive-home in.apk android-launcher/out/DriveHome-debug.apk`로 서명합니다(키 저장소 README 참고).
 3. 패키지: `python3 tools/package_release.py <이전 버전> <새 버전> android-launcher/out/DriveHome-debug.apk`로 `releases/<새 버전>/`을 만들고, NEMESIS.data와 README의 설명을 확인합니다.
 4. PR을 열고, 사용자가 main에 머지합니다. DL3-Suite의 `releases/drive-home-<버전>/`과 `HOME`/`HOME_SHA`, `Plan.HOME_VER`도 함께 갱신합니다.
 5. 릴리스: Actions → GitHub release → Run workflow에 버전을 넣습니다. `releases/<버전>/RELEASE-NOTES.md`가 본문이고 제목은 영어(`Drive Home <버전>`)입니다. 이전 버전을 릴리스 목록에서 내리려면 `remove`에 그 태그를 넣습니다.

@@ -88,6 +88,7 @@ final class DriveFace {
                     Toast.makeText(DriveFace.this.activity,"시계 설정을 저장할 수 없습니다.",Toast.LENGTH_SHORT).show();
                 }
             }
+            public void chooseHome() { HomeChooser.ask(DriveFace.this.activity); }
             public void apply(Wallpaper chosen) {
                 if (chosen.save(DriveFace.this.activity)) {
                     selectedWallpaper = chosen;
