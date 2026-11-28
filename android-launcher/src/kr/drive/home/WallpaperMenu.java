@@ -24,6 +24,7 @@ final class WallpaperMenu {
     interface Listener {
         void apply(Wallpaper wallpaper);
         void applyClock(boolean use24Hour);
+        void chooseHome();
     }
 
     private static final int PANEL = 0xff18222e;
@@ -69,6 +70,19 @@ final class WallpaperMenu {
         panel.addView(clock, clockRow);
         clock.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View view) { chooseClock(use24Hour, dialog); }
+        });
+        // 1.0.4 (Claude, 2026-11-28): ask again which app the home button opens.
+        TextView home = button("기본 홈 다시 선택", false);
+        home.setGravity(Gravity.CENTER_VERTICAL | Gravity.LEFT);
+        home.setPadding(px(18), 0, px(18), 0);
+        LinearLayout.LayoutParams homeRow = new LinearLayout.LayoutParams(MATCH, px(56));
+        homeRow.topMargin = px(8);
+        panel.addView(home, homeRow);
+        home.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View view) {
+                dialog.dismiss();
+                listener.chooseHome();
+            }
         });
         TextView close = button("닫기", false);
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(px(104), px(48));
