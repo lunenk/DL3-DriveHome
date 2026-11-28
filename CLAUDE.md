@@ -34,10 +34,10 @@ Bash, JDK 17, `zip`, Android SDK Platform 19와 Build Tools 35.0.0이 필요하�
 ```sh
 export PLATFORM_JAR="$ANDROID_SDK_ROOT/platforms/android-19/android.jar"
 export BUILD_TOOLS="$ANDROID_SDK_ROOT/build-tools/35.0.0"
-DEBUG_KEYSTORE=~/dl3-signing-keys/android/drive-home-debug.keystore bash android-launcher/build.sh
+DEBUG_KEYSTORE=~/dl3-signing-keys/android/drive-home-release.keystore bash android-launcher/build.sh
 ```
 
-서명키는 비공개 저장소 lunenk/DL3-signing-keys에 있다(`git clone https://github.com/lunenk/DL3-signing-keys ~/dl3-signing-keys`). 키를 새로 만들지 않는다. 결과 APK의 인증서 SHA-256은 `8770f943039626ccd3fa8327ef5a367b52ef6a1d63cbae3ff7f7630c50e1041d`이어야 한다. 빌드 스크립트는 디버그 서명을 검증하고 `android-launcher/out/DriveHome-debug.apk`를 만든다. 독립 JVM 검사 4종의 실행 명령과 차량별 인터페이스는 [Android README](android-launcher/README.md)에 있다. 대상 에뮬레이터 한 대를 연결한 상태에서 다음 명령으로 APK를 연다.
+서명키는 비공개 저장소 lunenk/DL3-signing-keys에 있다(`git clone https://github.com/lunenk/DL3-signing-keys ~/dl3-signing-keys`). 키를 새로 만들지 않는다. 결과 APK의 인증서 SHA-256은 `2851e9bb4e82b5aea7aec30a0c0078efa55d2c67ae88f28e708630cc6c55f018`이어야 한다. 빌드 스크립트는 디버그 서명을 검증하고 `android-launcher/out/DriveHome-debug.apk`를 만든다. 독립 JVM 검사 4종의 실행 명령과 차량별 인터페이스는 [Android README](android-launcher/README.md)에 있다. 대상 에뮬레이터 한 대를 연결한 상태에서 다음 명령으로 APK를 연다.
 
 ```sh
 adb -e install -r android-launcher/out/DriveHome-debug.apk

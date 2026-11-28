@@ -47,7 +47,7 @@ jobs:
           export BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
           bash android-launcher/build.sh
           "$BUILD_TOOLS/apksigner" verify --print-certs android-launcher/out/DriveHome-debug.apk \
-            | grep -q 'SHA-256 digest: 8770f943039626ccd3fa8327ef5a367b52ef6a1d63cbae3ff7f7630c50e1041d'
+            | grep -q 'SHA-256 digest: 2851e9bb4e82b5aea7aec30a0c0078efa55d2c67ae88f28e708630cc6c55f018'
           sha256sum android-launcher/out/DriveHome-debug.apk
           rm -f "$DEBUG_KEYSTORE"
           echo "SIGNED=1" >> "$GITHUB_ENV"

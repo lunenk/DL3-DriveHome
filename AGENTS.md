@@ -1,8 +1,9 @@
 # 에이전트 작업 규칙 (Claude, ChatGPT/Codex 공통)
 
 - 응답과 문서는 한국어로 씁니다.
-- **서명키:** 비공개 저장소 lunenk/DL3-signing-keys의 `android/drive-home-debug.keystore`만 씁니다. 키를 새로 만들지 않습니다.
-  APK 인증서 SHA-256은 `8770f943039626ccd3fa8327ef5a367b52ef6a1d63cbae3ff7f7630c50e1041d`이어야 합니다. 다르면 배포하지 말고 멈춥니다.
+- **서명키:** 비공개 저장소 lunenk/DL3-signing-keys의 `android/drive-home-release.keystore`만 씁니다. 키를 새로 만들지 않습니다.
+  APK 인증서 SHA-256은 `2851e9bb4e82b5aea7aec30a0c0078efa55d2c67ae88f28e708630cc6c55f018`이어야 합니다. 다르면 배포하지 말고 멈춥니다.
+  2026-11-28 사용자 요청으로 새 키로 바꿨습니다(예전 키 8770f943…는 쓰지 않음). NEMESIS는 업데이트 때 예전 APK를 지우고 설치하므로 키가 바뀌어도 업데이트는 됩니다.
   키는 이 공개 저장소, 로그, 이슈, PR에 절대 올리지 않습니다.
 - **CI:** `.github/workflows/build.yml`은 Actions secret `DRIVE_HOME_KEYSTORE_B64`(keystore의 base64)로 서명합니다.
 - **버전:** `android-launcher/AndroidManifest.xml`의 versionName/versionCode를 올리고, `releases/<버전>/`에 NEMESIS ZIP, 단독 USB ZIP, SHA256SUMS를 둡니다.
