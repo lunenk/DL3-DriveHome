@@ -1,0 +1,69 @@
+name: Drive Home APK
+# Claude (Anthropic), 2026-11-28. JVM checks and the signed APK (android-launcher/build.sh, Android SDK
+# platform 19, build-tools 35.0.0). The keystore comes from the DRIVE_HOME_KEYSTORE_B64 secret
+# (the copy kept in the private lunenk/DL3-signing-keys repository); a build without it is not signed.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: write   # only the [commit-apk] step writes
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Android SDK platform 19 and build-tools 35.0.0
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-19" "build-tools;35.0.0" > /dev/null
+      - name: JVM checks
+        working-directory: android-launcher
+        run: |
+          set -eu
+          export PLATFORM_JAR="$ANDROID_HOME/platforms/android-19/android.jar"
+          mkdir -p "$RUNNER_TEMP/checks"
+          javac -encoding UTF-8 -cp "$PLATFORM_JAR" -d "$RUNNER_TEMP/checks" src/kr/drive/home/{ApStatus,ClockFormat,Briefing,PhoneState}.java checks/*.java
+          for check in ApStatusCheck ClockFormatCheck BriefingCheck PhoneStateCheck; do
+              java -cp "$RUNNER_TEMP/checks:$PLATFORM_JAR" "kr.drive.home.$check"
+          done
+      - name: Build and sign the APK
+        env:
+          KEYSTORE_B64: ${{ secrets.DRIVE_HOME_KEYSTORE_B64 }}
+        run: |
+          set -eu
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::warning::DRIVE_HOME_KEYSTORE_B64 is not set; skipping the signed build (see AGENTS.md)."
+            exit 0
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/drive-home.keystore"
+          export DEBUG_KEYSTORE="$RUNNER_TEMP/drive-home.keystore"
+          export PLATFORM_JAR="$ANDROID_HOME/platforms/android-19/android.jar"
+          export BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          bash android-launcher/build.sh
+          "$BUILD_TOOLS/apksigner" verify --print-certs android-launcher/out/DriveHome-debug.apk \
+            | grep -q 'SHA-256 digest: 8770f943039626ccd3fa8327ef5a367b52ef6a1d63cbae3ff7f7630c50e1041d'
+          sha256sum android-launcher/out/DriveHome-debug.apk
+          rm -f "$DEBUG_KEYSTORE"
+          echo "SIGNED=1" >> "$GITHUB_ENV"
+      - name: Commit the APK
+        if: env.SIGNED == '1' && github.event_name == 'push' && contains(github.event.head_commit.message, '[commit-apk]')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android-launcher/out/DriveHome-debug.apk
+          git commit -m "Drive Home: APK built by CI run $GITHUB_RUN_ID from $GITHUB_SHA" || exit 0
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${GITHUB_REF_NAME}"
+      - uses: actions/upload-artifact@v4
+        if: env.SIGNED == '1'
+        with:
+          name: DriveHome
+          path: android-launcher/out/DriveHome-debug.apk

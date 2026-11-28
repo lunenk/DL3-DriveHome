@@ -1,0 +1,11 @@
+# 에이전트 작업 규칙 (Claude, ChatGPT/Codex 공통)
+
+- 응답과 문서는 한국어로 씁니다.
+- **서명키:** 비공개 저장소 lunenk/DL3-signing-keys의 `android/drive-home-debug.keystore`만 씁니다. 키를 새로 만들지 않습니다.
+  APK 인증서 SHA-256은 `8770f943039626ccd3fa8327ef5a367b52ef6a1d63cbae3ff7f7630c50e1041d`이어야 합니다. 다르면 배포하지 말고 멈춥니다.
+  키는 이 공개 저장소, 로그, 이슈, PR에 절대 올리지 않습니다.
+- **CI:** `.github/workflows/build.yml`은 Actions secret `DRIVE_HOME_KEYSTORE_B64`(keystore의 base64)로 서명합니다.
+- **버전:** `android-launcher/AndroidManifest.xml`의 versionName/versionCode를 올리고, `releases/<버전>/`에 NEMESIS ZIP, 단독 USB ZIP, SHA256SUMS를 둡니다.
+  정식 빌드만 올립니다. 시험판은 비공개 저장소 lunenk/DL3HEV-Nemesis-CarPlay-TBT에서 다룹니다.
+- 새 버전은 [DL3-Suite](https://github.com/lunenk/DL3-Suite)의 통합 설치에도 반영합니다.
+- 커밋과 PR에는 어느 에이전트가 작업했는지 적습니다. main 머지는 사용자가 합니다.

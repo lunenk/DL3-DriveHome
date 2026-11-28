@@ -1,0 +1,312 @@
+{
+  "#greeting": {
+    "x": 451.078125,
+    "y": 63.15625,
+    "w": 489.109375,
+    "h": 34.546875,
+    "size": "25.6px",
+    "weight": "400",
+    "color": "rgb(197, 207, 220)",
+    "letterSpacing": "-1.024px",
+    "lineHeight": "34.56px"
+  },
+  "#clock-menu-trigger": {
+    "x": 48.625,
+    "y": 53.78125,
+    "w": 351.265625,
+    "h": 136.3125,
+    "size": "16px",
+    "weight": "400",
+    "color": "rgb(243, 245, 248)",
+    "letterSpacing": "normal",
+    "lineHeight": "normal"
+  },
+  "#clock": {
+    "x": 48.625,
+    "y": 53.78125,
+    "w": 303.171875,
+    "h": 136.3125,
+    "size": "136.32px",
+    "weight": "300",
+    "color": "rgb(243, 245, 248)",
+    "letterSpacing": "-5.4528px",
+    "lineHeight": "136.32px"
+  },
+  "#period": {
+    "x": 367.15625,
+    "y": 157.78125,
+    "w": 32.734375,
+    "h": 23,
+    "size": "18.944px",
+    "weight": "600",
+    "color": "rgb(228, 232, 239)",
+    "letterSpacing": "normal",
+    "lineHeight": "normal"
+  },
+  "#date": {
+    "x": 451.078125,
+    "y": 150.625,
+    "w": 489.109375,
+    "h": 30.09375,
+    "size": "21.504px",
+    "weight": "400",
+    "color": "rgb(182, 193, 209)",
+    "letterSpacing": "-0.5376px",
+    "lineHeight": "30.1056px"
+  },
+  "#profile-name": {
+    "x": 451.078125,
+    "y": 99.703125,
+    "w": 489.109375,
+    "h": 39.921875,
+    "size": "30.72px",
+    "weight": "600",
+    "color": "rgb(238, 241, 246)",
+    "letterSpacing": "-1.2288px",
+    "lineHeight": "39.936px"
+  },
+  "#projection-button": {
+    "x": 48.625,
+    "y": 245.421875,
+    "w": 461.265625,
+    "h": 155.03125,
+    "size": "16px",
+    "weight": "400",
+    "color": "rgb(243, 245, 248)",
+    "letterSpacing": "normal",
+    "lineHeight": "normal"
+  },
+  ".projection .title": {
+    "x": 112.59375,
+    "y": 279.90625,
+    "w": 103.125,
+    "h": 32.484375,
+    "size": "24.064px",
+    "weight": "600",
+    "color": "rgb(243, 245, 248)",
+    "letterSpacing": "-1.08288px",
+    "lineHeight": "32.4864px"
+  },
+  ".projection .action-copy": {
+    "x": 112.59375,
+    "y": 279.90625,
+    "w": 353.71875,
+    "h": 86.046875,
+    "size": "16px",
+    "weight": "400",
+    "color": "rgb(243, 245, 248)",
+    "letterSpacing": "normal",
+    "lineHeight": "normal"
+  },
+  "#device-name": {
+    "x": 112.59375,
+    "y": 316.390625,
+    "w": 117.65625,
+    "h": 26.109375,
+    "size": "20.096px",
+    "weight": "400",
+    "color": "rgb(239, 244, 247)",
+    "letterSpacing": "-0.40192px",
+    "lineHeight": "26.1248px"
+  },
+  "#connection-mode": {
+    "x": 112.59375,
+    "y": 346.5,
+    "w": 105.875,
+    "h": 19.453125,
+    "size": "14.976px",
+    "weight": "400",
+    "color": "rgb(158, 199, 198)",
+    "letterSpacing": "normal",
+    "lineHeight": "19.4688px"
+  },
+  "#now-playing": {
+    "x": 112.59375,
+    "y": 369.953125,
+    "w": 353.71875,
+    "h": 18.296875,
+    "size": "14.08px",
+    "weight": "400",
+    "color": "rgb(187, 200, 216)",
+    "letterSpacing": "normal",
+    "lineHeight": "18.304px"
+  },
+  "#ap-status": {
+    "x": 991.375,
+    "y": 28,
+    "w": 72,
+    "h": 44,
+    "size": "16px",
+    "weight": "400",
+    "color": "rgb(159, 171, 187)",
+    "letterSpacing": "normal",
+    "lineHeight": "normal"
+  },
+  "#ap-glyph": {
+    "x": 1015.875,
+    "y": 38.5,
+    "w": 23,
+    "h": 23,
+    "size": "16px",
+    "weight": "400",
+    "color": "rgb(159, 171, 187)",
+    "letterSpacing": "normal",
+    "lineHeight": "normal"
+  },
+  "#nemesis-glyph": {
+    "x": 1100.375,
+    "y": 39,
+    "w": 22,
+    "h": 22,
+    "size": "16px",
+    "weight": "400",
+    "color": "rgb(243, 245, 248)",
+    "letterSpacing": "normal",
+    "lineHeight": "normal"
+  },
+  "#nemesis-button": {
+    "x": 1075.375,
+    "y": 14,
+    "w": 72,
+    "h": 72,
+    "size": "16px",
+    "weight": "400",
+    "color": "rgb(243, 245, 248)",
+    "letterSpacing": "normal",
+    "lineHeight": "normal"
+  },
+  "#home-button": {
+    "x": 1159.375,
+    "y": 14,
+    "w": 72,
+    "h": 72,
+    "size": "16px",
+    "weight": "400",
+    "color": "rgb(243, 245, 248)",
+    "letterSpacing": "normal",
+    "lineHeight": "normal"
+  },
+  ".weather": {
+    "x": 586.765625,
+    "y": 245.421875,
+    "w": 644.609375,
+    "h": 155.03125,
+    "size": "16px",
+    "weight": "400",
+    "color": "rgb(243, 245, 248)",
+    "letterSpacing": "normal",
+    "lineHeight": "normal"
+  },
+  "#weather-icon": {
+    "x": 594.4375,
+    "y": 303.734375,
+    "w": 38.390625,
+    "h": 38.390625,
+    "size": "16px",
+    "weight": "400",
+    "color": "rgb(243, 245, 248)",
+    "letterSpacing": "normal",
+    "lineHeight": "normal"
+  },
+  "#temperature": {
+    "x": 650.734375,
+    "y": 286.515625,
+    "w": 46.8125,
+    "h": 40.953125,
+    "size": "40.96px",
+    "weight": "300",
+    "color": "rgb(237, 240, 244)",
+    "letterSpacing": "-1.4336px",
+    "lineHeight": "40.96px"
+  },
+  "#weather-label": {
+    "x": 707.546875,
+    "y": 308.515625,
+    "w": 25.453125,
+    "h": 18.390625,
+    "size": "14.72px",
+    "weight": "400",
+    "color": "rgb(185, 195, 208)",
+    "letterSpacing": "normal",
+    "lineHeight": "18.4px"
+  },
+  "#narration": {
+    "x": 650.734375,
+    "y": 332.46875,
+    "w": 358.390625,
+    "h": 26.875,
+    "size": "17.92px",
+    "weight": "400",
+    "color": "rgb(189, 199, 212)",
+    "letterSpacing": "-0.448px",
+    "lineHeight": "26.88px"
+  },
+  "shortcutInk": {
+    "color": "rgb(212, 225, 239)",
+    "opacity": 0.83,
+    "inset": 1
+  },
+  "apPalette": {
+    "unknown": "rgb(159, 171, 187)",
+    "error": "rgb(237, 145, 140)",
+    "pending": "rgb(237, 188, 106)",
+    "healthy": "rgb(132, 206, 171)"
+  },
+  "emptyProfile": {
+    "#greeting": {
+      "x": 451.078125,
+      "y": 84.109375,
+      "w": 489.109375,
+      "h": 34.546875,
+      "size": "25.6px",
+      "weight": "400",
+      "color": "rgb(197, 207, 220)",
+      "letterSpacing": "-1.024px",
+      "lineHeight": "34.56px"
+    },
+    "#clock-menu-trigger": {
+      "x": 48.625,
+      "y": 53.78125,
+      "w": 351.265625,
+      "h": 136.3125,
+      "size": "16px",
+      "weight": "400",
+      "color": "rgb(243, 245, 248)",
+      "letterSpacing": "normal",
+      "lineHeight": "normal"
+    },
+    "#clock": {
+      "x": 48.625,
+      "y": 53.78125,
+      "w": 303.171875,
+      "h": 136.3125,
+      "size": "136.32px",
+      "weight": "300",
+      "color": "rgb(243, 245, 248)",
+      "letterSpacing": "-5.4528px",
+      "lineHeight": "136.32px"
+    },
+    "#period": {
+      "x": 367.15625,
+      "y": 157.78125,
+      "w": 32.734375,
+      "h": 23,
+      "size": "18.944px",
+      "weight": "600",
+      "color": "rgb(228, 232, 239)",
+      "letterSpacing": "normal",
+      "lineHeight": "normal"
+    },
+    "#date": {
+      "x": 451.078125,
+      "y": 129.65625,
+      "w": 489.109375,
+      "h": 30.09375,
+      "size": "21.504px",
+      "weight": "400",
+      "color": "rgb(182, 193, 209)",
+      "letterSpacing": "-0.5376px",
+      "lineHeight": "30.1056px"
+    }
+  }
+}

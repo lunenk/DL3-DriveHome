@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Gen5W 홈 런처</title>
+  <style>
+    :root {
+      --wall-horizon: url(horizon.webp);
+      --wall-bronze-silk: url(assets/wallpapers/bronze-silk.webp);
+      --wall-moonlit-ridge: url(assets/wallpapers/moonlit-ridge.webp);
+      --wall-forest-glass: url(assets/wallpapers/forest-glass.webp);
+      --active-wallpaper: var(--wall-horizon);
+      color-scheme: dark;
+      background: #0a1020;
+      color: #f3f5f8;
+      font-family: "Malgun Gothic", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box }
+    body { margin: 0 }
+    button { border: 0; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent }
+    button:focus-visible { outline: 2px solid #bddeff; outline-offset: 3px }
+    .shell {
+      min-height: 100vh;
+      min-height: 100dvh;
+      background-color: #0a1020;
+      background-image: linear-gradient(90deg,#080d1799,transparent 46%,#080d1744 95%),var(--active-wallpaper);
+      background-position: center;
+      background-size: cover;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0,39%) 6.5% minmax(0,1fr) max-content;
+      grid-template-rows: minmax(155px,1.16fr) minmax(135px,1fr);
+      grid-template-areas: "hero hero hero utilities" "projection . weather weather";
+      align-items: center;
+      min-height: max(330px,100svh);
+      padding: 14px 3.8vw 40px;
+    }
+    main::before {
+      content: ""; grid-row: 2; grid-column: 1 / -1; align-self: start; height: 1px;
+      background: linear-gradient(90deg,#c7d7ed4d,#c7d7ed24 70%,transparent); pointer-events: none;
+    }
+    .hero {
+      grid-area: hero; min-width: 0; align-self: center; display: grid;
+      grid-template-columns: max-content minmax(0,1fr); align-items: center;
+      column-gap: clamp(25px,4vw,70px); padding-right: 4vw;
+    }
+    .welcome-copy { min-width: 0 }
+    #greeting { margin: 0; color: #c5cfdc; font-size: clamp(22px,2vw,34px); line-height: 1.35; font-weight: 400; letter-spacing: -.04em }
+    #profile-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 2px 0 0; color: #eef1f6; font-weight: 600; font-size: clamp(26px,2.4vw,40px); line-height: 1.3; letter-spacing: -.04em }
+    .time { display: flex; align-items: baseline; gap: clamp(10px,1.2vw,20px); margin: 0 }
+    #clock {
+      font-size: clamp(80px,10.65vw,190px);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      letter-spacing: -.04em;
+    }
+    #period { font-size: clamp(16px,1.48vw,25px); font-weight: 600; color: #e4e8ef }
+    body[data-clock-format="24"] #period { visibility: hidden }
+    #date { margin-top: 11px; font-size: clamp(17px,1.68vw,27px); line-height: 1.4; color: #b6c1d1; letter-spacing: -.025em }
+    .right { display: contents }
+    .action, .weather {
+      width: 100%;
+      display: grid;
+      align-items: center;
+      min-width: 0;
+      margin: 0;
+      padding: 0 clamp(4px,.6vw,12px);
+      text-align: left;
+    }
+    .action {
+      --icon: clamp(32px,3vw,55px);
+      grid-template-columns: var(--icon) minmax(0,1fr) 18px;
+      column-gap: clamp(12px,1.4vw,26px);
+      background: transparent;
+    }
+    .projection { grid-area: projection; align-self: center; min-height: clamp(120px,34vh,200px) }
+    .utility-strip {
+      grid-area: utilities; justify-self: end; align-self: start;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .utility-strip > * { flex: 0 0 72px; width: 72px }
+    .ap-status {
+      display: grid; place-items: center; height: 44px; color: #9fabbb;
+    }
+    .ap-status[data-tone=error] { color: #ed918c }
+    .ap-status[data-tone=pending] { color: #edbc6a }
+    .ap-status[data-tone=healthy] { color: #84ceab }
+    #ap-glyph { width: 23px; height: 23px; flex: none }
+    .nemesis, .home {
+      height: 72px; display: flex; align-items: center; justify-content: center;
+      padding: 0; background: transparent; border-radius: 6px;
+    }
+    .nemesis:focus-visible,.home:focus-visible { outline-offset: -4px }
+    #nemesis-glyph,.home .glyph { width: 22px; height: 22px; opacity: .83 }
+    #nemesis-glyph { padding: 1px; object-fit: contain; filter: url(#nemesis-tone) }
+    .action:hover, .action:focus-visible { background: #aec9e908 }
+    .action:active { background: #aec9e916 }
+    .glyph { width: var(--icon); height: var(--icon) }
+    .title { font-size: clamp(18px,1.88vw,32px); font-weight: 600; line-height: 1.35; letter-spacing: -.045em; white-space: nowrap }
+    .arrow { grid-column: 3; width: 11px; height: 18px; justify-self: end }
+    .action-copy { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px }
+    .device { min-width: 0; max-width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 4px }
+    .device-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #eff4f7; font-size: clamp(16px,1.57vw,26px); line-height: 1.3; font-weight: 400; letter-spacing: -.02em }
+    .connection-mode { display: flex; align-items: center; gap: 7px; color: #9ec7c6; font-size: clamp(13px,1.17vw,19px); line-height: 1.3; font-weight: 400 }
+    .connection-mode:before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #8ccdc4 }
+    .connection-mode[hidden] { display: none }
+    .now-playing {
+      position: absolute; left: 0; right: 0; top: calc(100% + 4px);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      color: #bbc8d8; font-size: clamp(12px,1.1vw,17px); line-height: 1.3;
+    }
+    .weather {
+      grid-area: weather; align-self: center; grid-template-columns: clamp(32px,3vw,55px) minmax(0,1fr);
+      column-gap: clamp(12px,1.4vw,26px); row-gap: 5px; align-content: center;
+      min-height: clamp(120px,34vh,200px);
+    }
+    .reading { display: contents }
+    .reading-text { grid-column: 2; grid-row: 1; display: flex; align-items: baseline; gap: 10px }
+    #temperature { font-size: clamp(31px,3.2vw,55px); line-height: 1; color: #edf0f4; letter-spacing: -.035em }
+    #weather-label { font-size: clamp(13px,1.15vw,19px); line-height: 1.25; color: #b9c3d0; word-break: keep-all }
+    .weather-art { grid-column: 1; grid-row: 1 / 3; width: clamp(30px,3vw,52px); height: auto; stroke-linecap: round; stroke-linejoin: round }
+    .weather-art [data-icon] { display: none }
+    .weather-art[data-weather=clear] [data-icon=clear], .weather-art[data-weather=rain] [data-icon=rain],
+    .weather-art[data-weather=cloudy] [data-icon=cloudy], .weather-art[data-weather=snow] [data-icon=snow],
+    .weather-art[data-weather=unknown] [data-icon=unknown] { display: block }
+    #narration { grid-column: 2; grid-row: 2; margin: 0; max-width: 20em; color: #bdc7d4; font-size: clamp(15px,1.4vw,23px); line-height: 1.5; letter-spacing: -.025em; word-break: keep-all; overflow-wrap: break-word }
+    #clock-menu-trigger {
+      width: fit-content; max-width: 100%; user-select: none; -webkit-touch-callout: none;
+      touch-action: manipulation; cursor: default;
+    }
+    #clock-menu-trigger:focus-visible { outline: 2px solid #bddeff; outline-offset: 4px; border-radius: 4px }
+    .visually-hidden { position: absolute; left: 0; top: 0; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+    @media(max-width:910px) and (min-aspect-ratio:7/5) {
+      main { grid-template-columns: minmax(0,43%) 5% minmax(0,1fr) max-content; padding-inline: 3vw }
+      .hero { column-gap: 3.5vw }
+      .projection,.weather { column-gap: 12px }
+    }
+    @media(max-aspect-ratio:7/5) {
+      main {
+        position: relative; min-height: 100svh; grid-template-columns: minmax(0,1fr);
+        grid-template-rows: minmax(226px,.96fr) auto auto;
+        grid-template-areas: "hero" "projection" "weather";
+        padding: 24px 7vw 63px;
+      }
+      .shell { position: relative; background-image: linear-gradient(180deg,#050c1800 20%,#070e19a9 68%,#070d18d9),var(--active-wallpaper); background-position: 34% center }
+      .hero { align-self: start; grid-template-columns: minmax(0,1fr); gap: 16px; padding: 0; margin-top: max(40px,5.5vh) }
+      #clock { font-size: clamp(76px,17vw,128px) }
+      .utility-strip { position: absolute; grid-area: auto; top: 4px; right: 2vw; gap: 6px }
+      .nemesis,.home { height: 48px }
+      .projection { min-height: 116px; column-gap: 12px }
+      .weather { min-height: 96px; column-gap: 12px }
+    }
+    @media(max-width:370px) {
+      main { padding-inline: 6vw }
+      .projection { --icon: 25px }
+      .title { font-size: 17px }
+      .device-name { font-size: 15px }
+      .connection-mode { font-size: 12px }
+    }
+    @media(max-width:680px) and (min-aspect-ratio:7/5) {
+      main {
+        position: relative; grid-template-columns: minmax(0,43%) 5% minmax(0,1fr);
+        grid-template-areas: "hero hero hero" "projection . weather";
+        padding-top: 47px;
+      }
+      .utility-strip { position: absolute; grid-area: auto; right: 3vw; top: 1px; gap: 6px }
+      .nemesis,.home { height: 44px }
+    }
+    @media(max-height:340px) and (min-aspect-ratio:7/5) {
+      main { min-height: max(260px,100svh); grid-template-rows: minmax(110px,1.1fr) minmax(108px,1fr); padding-bottom: 45px }
+      .projection,.weather { min-height: 102px }
+    }
+    @media(max-height:340px), (max-aspect-ratio:7/5) {
+      .now-playing { position: static; width: 100% }
+    }
+  </style>
+<link rel="stylesheet" href="shared-type.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="nemesis-tone" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .2126 .7152 .0722 0 0"/>
+      <feComponentTransfer><feFuncA type="gamma" amplitude=".92" exponent="2" offset=".08"/></feComponentTransfer>
+      <feComposite in2="SourceAlpha" operator="in" result="coverage"/>
+      <feFlood flood-color="#d4e1ef"/>
+      <feComposite in2="coverage" operator="in"/>
+    </filter>
+  </defs>
+</svg>
+<div class="shell">
+  <main>
+    <section class="hero" aria-label="시계와 인사">
+      <div class="time" id="clock-menu-trigger" role="button" tabindex="0" aria-haspopup="dialog" aria-labelledby="clock period" aria-describedby="clock-hint"><time id="clock">09:41</time><span id="period">오전</span></div>
+      <div class="welcome-copy">
+        <h1 id="greeting">좋은 아침입니다</h1>
+        <div id="profile-name" dir="auto" hidden></div>
+        <div id="date"></div>
+      </div>
+    </section>
+    <div class="right">
+      <button id="projection-button" class="action projection">
+        <svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="#d4e1ef" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2.8" y="7" width="28" height="21" rx="2.8"/><path d="M10 32.5h10m-5-4.5v4.5"/>
+          <rect x="23.4" y="17" width="13.4" height="20.5" rx="2.2" fill="#111927"/><path d="M28.5 34h3"/>
+        </svg>
+        <span class="action-copy">
+          <span class="title">폰 프로젝션</span>
+          <span class="device"><span id="device-name" class="device-name" dir="auto"></span><span id="connection-mode" class="connection-mode" hidden></span></span>
+          <span id="now-playing" class="now-playing" dir="auto" hidden></span>
+        </span>
+        <svg class="arrow" viewBox="0 0 11 18" fill="none" stroke="#90a1b6" stroke-width="1.4" aria-hidden="true"><path d="m2 3 6 6-6 6"/></svg>
+      </button>
+      <div class="utility-strip" id="utility-strip">
+        <span id="ap-status" class="ap-status" role="img" data-tone="unknown" aria-label="네메시스 AP 서비스 dl3ap0 상태 확인 대기">
+          <svg id="ap-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2.4 7.1a16 16 0 0 1 19.2 0M5.5 10.6a11 11 0 0 1 13 0M8.6 14a5.8 5.8 0 0 1 6.8 0"/>
+            <path d="M12 17v3m-3.6 0h7.2"/>
+          </svg>
+        </span>
+        <button id="nemesis-button" class="action nemesis" aria-label="네메시스 매니저 열기">
+          <img id="nemesis-glyph" src="assets/nemesis-manager.png" alt="">
+        </button>
+        <button id="home-button" class="action home" aria-label="기본 홈 돌아가기" title="기본 홈 돌아가기">
+          <svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="#d4e1ef" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m3 19 15.5-13a2.4 2.4 0 0 1 3 0L37 19M7.5 18.5v15a1 1 0 0 0 1 1h7.1V24h8.8v10.5h7.1a1 1 0 0 0 1-1v-15"/>
+          </svg>
+        </button>
+      </div>
+      <section class="weather" aria-label="날씨와 기온">
+        <div class="reading">
+          <svg id="weather-icon" class="weather-art" data-weather="clear" viewBox="0 0 48 48" fill="none" stroke-width="1.9" aria-hidden="true">
+            <defs><path id="cloud" d="M11 32a7.2 7.2 0 0 1-1-14.3 11.6 11.6 0 0 1 21.5-2.8A8.8 8.8 0 1 1 36 32Z" stroke="#b9cadf"/></defs>
+            <g data-icon="clear" stroke="#e4bf80"><circle cx="24" cy="24" r="9.2"/><path d="M24 3.5v5m0 31v5M3.5 24h5m31 0h5M9.5 9.5l3.6 3.6m21.8 21.8 3.6 3.6m0-29-3.6 3.6M13.1 34.9l-3.6 3.6"/></g>
+            <g data-icon="cloudy"><use href="#cloud"/></g>
+            <g data-icon="rain"><use href="#cloud"/><path d="m15 36-2 5m10-5-2 5m10-5-2 5" stroke="#a5c3e8"/></g>
+            <g data-icon="snow"><use href="#cloud"/><circle cx="14" cy="38" r="1.4" fill="#dce9fa"/><circle cx="23" cy="40" r="1.4" fill="#dce9fa"/><circle cx="32" cy="38" r="1.4" fill="#dce9fa"/></g>
+            <g data-icon="unknown" stroke="#b6c5d8"><circle cx="24" cy="24" r="15"/><path d="M19 20a5 5 0 0 1 10 0c0 3-5 3.5-5 7m0 4v.3"/></g>
+          </svg>
+          <div class="reading-text"><span id="temperature">18°</span><span id="weather-label">맑음</span></div>
+        </div>
+        <p id="narration"></p>
+      </section>
+    </div>
+  </main>
+  <span id="clock-hint" class="visually-hidden">길게 누르면 런처 메뉴를 엽니다. 키보드에서는 Enter 또는 스페이스를 누르세요.</span>
+</div>
+<script src="launcher.js"></script>
+</body>
+</html>

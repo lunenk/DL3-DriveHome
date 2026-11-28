@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.keystore
+*.jks
+*.idsig
+/preview/gen5w-home.html
+/preview/gen5w-home.png
+/preview/gen5w-launcher-draft.zip

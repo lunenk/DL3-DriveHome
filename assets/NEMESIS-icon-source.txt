@@ -1,0 +1,4 @@
+NEMESIS Manager application icon. Original PNG from xwtk/hmg_nemesis (unmodified).
+https://github.com/xwtk/hmg_nemesis/blob/a35231226c3d1d26cad1d0996c22e51fef96fd04/NEMESIS%20Source/manager/res/drawable/ic_launcher.png
+Upstream licensing: https://github.com/xwtk/hmg_nemesis/blob/main/LICENSE
+The web preview uses the project's original PNG to identify NEMESIS Manager. The license is included in NEMESIS-LICENSE.txt. The Android shortcut resolves the icon from the installed NEMESIS Manager application. Both interfaces display the artwork in the Home shortcut’s monochrome palette.
