@@ -1,0 +1,79 @@
+# 드라이브 홈 1.0.2 · Gen5W
+
+Android 4.4(API 19)용 가로 홈 앱입니다. 앱 목록에서 드라이브 홈을 열 수 있습니다. HOME 인텐트도 지원하므로 기본 앱 선택은 기기의 기존 선택 화면을 따릅니다. 설치나 실행 단계에서 기본 앱 설정을 쓰지 않습니다.
+
+## 화면과 동작
+
+- 활성 차량 프로필의 표시 이름을 읽어 인사말 바로 아래에 ‘이름 님’으로 표시합니다. 이름이 비어 있는 프로필에서는 이 줄을 접습니다. 프로필이 바뀌면 화면도 갱신됩니다. [차량 프로필 참조 구현](https://github.com/JacobPantuso/ccnc-gen5w/blob/main/ccnc-common/java/dev/ccnc/common/Profiles.java)
+- 왼쪽 위 시계는 차량의 현지 시각을 표시합니다. 기본은 12시간제입니다. 시계를 길게 누른 뒤 ‘시계 설정’에서 ‘12시간제 (오전·오후)’ 또는 ‘24시간제’를 선택하고 ‘적용’을 누르면 바로 변경되며, 다음 실행에도 유지됩니다. 24시간제에서는 자정이 00:00으로 표시됩니다. 05시, 12시, 18시, 22시에 아침, 오후, 저녁, 밤 인사가 바뀝니다.
+- 시계 또는 오전·오후 표시를 길게 누르면 ‘런처 메뉴’가 열립니다. ‘배경화면’에서 네 장의 미리보기 중 하나를 고르고 ‘적용’을 누르면 선택이 저장되고 홈으로 돌아갑니다. ‘취소’와 뒤로 가기는 런처 메뉴로 돌아갑니다. 처음에는 블루 호라이즌을 표시합니다. 시계에 키보드 포커스를 둔 뒤 Enter·Space 또는 방향키 중앙 버튼으로도 메뉴를 열 수 있습니다.
+- 네 배경화면은 원래 비율을 유지하면서 런처 창의 네 가장자리까지 채웁니다. 화면 비율이 다르면 가운데를 기준으로 사진의 일부가 잘립니다. 시계, 글자와 버튼은 1280×456 기준 비율로 가운데 배치합니다.
+- 왼쪽 아래 폰 프로젝션 영역은 현재 Bluetooth로 연결된 휴대폰이 하나이고 이름을 읽을 수 있으면 그 이름을 표시합니다. 바로 아래에는 현재 확인한 Apple CarPlay, Android Auto 또는 Bluetooth 중 한 가지가 나옵니다. 이름을 알 수 없거나 휴대폰이 여러 대면 ‘연결된 휴대폰’으로 표시합니다. 유선 프로젝션이 작동해도 Bluetooth 기기 이름을 받지 못할 수 있습니다.
+- 폰 프로젝션 타일은 연결 방식 아래에 순정 오디오 위젯이 보낸 현재 곡명과 가수를 표시합니다.
+- 휴대폰 이름은 Broadcom HFP, Android 연결 프로필 및 실제 연결 상태에서 얻습니다. 폰 프로젝션 종류는 OEM 패키지 상태 방송과 사용 가능한 모드에서 독립적으로 얻습니다. 접근성 문구가 이름의 출처를 알려 줍니다. USB와 Bluetooth에 서로 다른 폰을 연결한 경우 표시된 이름은 Bluetooth 폰의 이름입니다. 둘 다 지원되고 현재 프로토콜을 확인할 수 없으면 ‘연결 방식 선택’을 표시하고 탭으로 선택합니다. 둘 다 꺼졌으면 OEM 연결 설정을 엽니다.
+- 오른쪽 위에는 AP 상태, 네메시스 매니저, 기본 홈 아이콘을 같은 중심 간격으로 배치했습니다. AP 아이콘은 NEMESIS USB 핫스팟 서비스가 마지막으로 보고한 상태를 색으로 표시합니다. 초록은 연결됨, 노랑은 재장착 필요, 빨강은 미인식·드라이버 오류·서비스 중지·연결 오류, 회색은 준비 중·확인 대기입니다. 화면 읽기 기능으로 구체적인 상태와 원인을 들을 수 있습니다. AP 아이콘 칸(72×72)을 누르면 홈 화면 안의 작은 창(제목 ‘핫스팟 상태’)에 NEMESIS의 DL3 핫스팟 Launch 화면 판정 중 정상이 아닌 항목만 한두 줄로 보여 줍니다. 모두 정상이면 ‘핫스팟 켜짐 · 문제 없음’ 한 줄이며, 문제가 있을 때는 ‘네메시스’ 버튼으로 매니저를 열 수 있습니다. (Claude, 2026-11-28)
+- 오른쪽 위 집 아이콘 왼쪽에는 설치된 NEMESIS Manager의 로고가 표시됩니다. 원본 로고의 명암을 살린 단색 아이콘에 집 아이콘과 같은 색과 불투명도를 적용합니다. 1280×456 화면에서 72×72 영역을 누르면 매니저가 열리고, 화면 읽기 기능은 ‘네메시스 매니저 열기’로 안내합니다. 자체 아이콘이 없는 패키지는 공구 그림을 사용합니다. 매니저가 설치되지 않았으면 누를 때 안내가 나옵니다. [공식 NEMESIS Manager 매니페스트](https://github.com/xwtk/hmg_nemesis/blob/main/NEMESIS%20Source/manager/AndroidManifest.xml)
+- 오른쪽 위 집 아이콘은 1280×456 화면 기준 72×72 터치 영역을 가지며, 접근성 이름은 ‘기본 홈 돌아가기’입니다. 누르면 시스템에서 `com.android.launcher3` 패키지의 HOME 액티비티를 찾아 실행합니다. 버튼을 눌러도 기본 홈 앱 지정은 바뀌지 않습니다.
+- 프로젝션 오른쪽의 날씨 영역은 수신한 현재 기온을 섭씨로 표시합니다. 자료가 없으면 수신 대기를 표시하며 예시 기온을 넣지 않습니다. 날씨 상태와 기온에 맞춰 한국어 안내 문장을 화면에 표시합니다.
+
+## 기기별 연결 지점
+
+| 기능 | 구현에서 사용하는 인터페이스 |
+| --- | --- |
+| 프로젝션 상태 | 차량 모드 서비스의 사용 가능 모드 목록과 K8 PhoneProjection_PackageName 방송. CarPlay는 0x73, Android Auto는 0x74 |
+| 프로젝션 진입 | 연결된 CarPlay 액티비티 또는 Android Auto 모드 전환 요청. 두 프로젝션이 모두 꺼졌으면 OEM 연결 설정 액티비티 |
+| Bluetooth | Broadcom 핸즈프리와 Android 프로필, ACL로 연결된 휴대폰. 이전에 페어링되었더라도 실제 연결이 확인된 폰만 표시 |
+| AP 상태 | NEMESIS USB 핫스팟 서비스가 발행하는 sys.kp.dl3_ap_state 속성 읽기 |
+| 네메시스 실행 | PackageManager로 앱 아이콘을 조회하고 Android MAIN 인텐트로 com.nemesis.manager/.MainActivity 열기 |
+| 현재 날씨 | 텔레매틱스 일반 날씨와 한국 K8 내비게이션 경로 두 곳에 갱신을 요청. 유효한 기온과 조건을 합쳐 표시하며 오래된 수신값은 대기 상태로 전환 |
+
+캐나다 IONIQ 6 Gen5W 구현에 공개된 통합 지점을 사용했습니다. 한국 펌웨어의 패키지명, HOME 액티비티, 사용 가능한 모드와 날씨 응답 형식이 같은지는 대상 차량에서 확인해야 합니다. 날씨 서비스 가용성은 기종과 텔레매틱스 상태에 따라 달라집니다. [참조한 소스 버전](https://github.com/JacobPantuso/ccnc-gen5w/tree/1e3938cfda65296c93b258d5f3e96390d86079c3)
+
+한국 K8 경로는 내비게이션 날씨 요청과 응답 브로드캐스트의 성공 여부와 기온을 읽습니다. 날씨 유형이 식별 가능한 문자이면 브리핑에 사용합니다. 숫자 유형의 대응표는 차량별로 확인이 필요하여, 해당 경우 기온과 함께 별도로 수신한 텔레매틱스 조건이 있을 때 이를 사용합니다. [K8 StockWeather.java](https://github.com/dlatnqls0815-spec/k8-ccnc-home-theme/blob/main/src/io/github/k8home/StockWeather.java)
+
+## NEMESIS AP 상태 연동
+
+**DL3 2.0 (HMG-API rc10)에서는 핫스팟 1.5.16 이상을 사용합니다.** 1.5.15까지는 이 속성을 쓰지 않아 아이콘이 늘 회색입니다. 1.5.16은 `dl3-rc10/build_dl3.py`의 `HOME_STATE`가 서비스에 넣으며, 값은 `<부팅 후 초> <상태> <원인>`입니다(예: `812 driver held`). 원인은 서비스의 상태 줄(Launch 화면이 읽는 것과 같은 줄)에서 정한 고정 영문 단어이고 SSID·암호·경로는 담지 않습니다. 서비스는 실행 중 15~60초마다 다시 쓰고, 종료할 때 `stopped <원인>`을 남깁니다. 런처는 `stopped`를 시간이 지나도 그대로 보여 주고, 다른 값은 90초 동안 갱신이 없으면 ‘서비스 응답 없음’으로 봅니다. 누를 때 `/proc/net/tcp`의 TCP 7000 연결 수로 CarPlay 무선 연결 여부를 더합니다. 아래 1.5.12.1(원인 단어 없는 두 칸 형식)도 계속 읽습니다. 서비스 쪽 검사는 `dl3-rc10/tests/hotspot-home.sh`입니다.
+
+배포 폴더의 `dl3.carplay.hotspot-1.5.12.1.zip`은 우리가 빌드한 `dl3ap0`을 관리하는 NEMESIS 서비스 모듈의 상태 보고 추가판입니다. 서비스 단독 업데이트와 런처 APK를 함께 사용합니다. 모듈 메타데이터의 대상은 `dl3hev22_kr`, 펌웨어 `DL3HEV22.KOR.0000.V039.001.260902`입니다. 서비스가 아예 보고하지 못한 경우에는 원인을 특정할 수 없어 회색으로 표시합니다.
+
+원본 단독 모듈 ZIP이 있으면 다음 명령으로 업데이트를 재현할 수 있습니다. 입력 파일의 해시를 검사하고 서비스 테스트를 실행한 뒤, 각 페이로드의 체크섬을 검증합니다.
+
+```sh
+python3 integration/package-status-module.py /path/to/dl3.carplay.hotspot.zip dl3.carplay.hotspot-1.5.12.1.zip
+```
+
+원본 DL3 NEMESIS 핫스팟 모듈 1.5.12는 외부 런처가 읽을 수 있는 상태 속성을 발행하지 않습니다. APK만 설치한 구성은 AP 아이콘이 회색으로 표시됩니다. 같은 소스 묶음에 제공한 패치는 서비스가 자체적으로 관측한 상태와 부팅 후 경과 초를 sys.kp.dl3_ap_state에 기록하도록 추가합니다. 런처는 전경에서 3초마다 이 속성을 읽고, 90초를 넘겼거나 형식이 다른 값은 확인 대기로 처리합니다. 폰 프로젝션, Bluetooth, 일반 Wi-Fi 연결 상태를 AP 판정에 사용하지 않습니다. [1.5.12용 서비스 패치](integration/dl3-hotspot-1.5.12-telemetry.patch) · [대상 서비스 소스](https://github.com/lunenk/DL3HEV-Nemesis-CarPlay-TBT/blob/4ba694881353516e12154742046391cde18072e4/k5-rc8/1.5/hotspot.sh)
+
+## 빌드와 확인
+
+Android SDK Platform 19의 android.jar, Build Tools 35.0.0, JDK 17, zip이 필요합니다. ECJ 3.32.0과 Java 21 조합도 지원합니다.
+
+```sh
+export PLATFORM_JAR="$ANDROID_SDK_ROOT/platforms/android-19/android.jar"
+export BUILD_TOOLS="$ANDROID_SDK_ROOT/build-tools/35.0.0"
+./build.sh
+```
+
+JDK 대신 ECJ 컴파일러를 사용할 때는 ECJ_JAR에 ecj-3.32.0.jar 경로를 지정하세요. 스크립트는 디버그 키와 API 19 호환 v1 서명을 사용하며 out/DriveHome-debug.apk를 생성합니다. 디버그 키 파일은 사용자 캐시에 저장됩니다. 검증용 기기나 에뮬레이터의 일반 Android 앱 설치 경로가 이미 준비된 경우 아래처럼 앱을 열 수 있습니다.
+
+```sh
+adb install -r out/DriveHome-debug.apk
+adb shell am start -n kr.drive.home/.DriveHome
+```
+
+시간대·날씨 32개, 휴대폰 연결 15개, AP 상태 수신·표시 53개와 시계 형식 6개 사례를 검사할 수 있습니다. PLATFORM_JAR에는 위에서 지정한 API 19 android.jar를 사용합니다.
+
+```sh
+mkdir -p /tmp/drive-home-checks
+javac -encoding UTF-8 -cp "$PLATFORM_JAR" -d /tmp/drive-home-checks src/kr/drive/home/{ApStatus,ClockFormat,Briefing,PhoneState}.java checks/*.java
+for check in ApStatusCheck ClockFormatCheck BriefingCheck PhoneStateCheck; do
+    java -cp "/tmp/drive-home-checks:$PLATFORM_JAR" "kr.drive.home.$check"
+done
+```
+
+WeatherFeed의 일반 날씨 처리 일부는 MIT 라이선스 소스로부터 수정했습니다. 라이선스 문구는 소스와 APK assets에 함께 들어 있습니다. [원본 WeatherFeed.java](https://github.com/JacobPantuso/ccnc-gen5w/blob/1e3938cfda65296c93b258d5f3e96390d86079c3/ccnc-common/java/dev/ccnc/common/WeatherFeed.java)
+
+한국어 본문과 제목은 Pretendard Regular / SemiBold, 시계와 기온은 Barlow Light를 사용합니다. 배포 조건은 assets/Pretendard-OFL.txt 및 assets/Barlow-OFL.txt에 있습니다.
+
+웹과 Android 앱은 1280×456 기준 풍경과 아이콘을 공유합니다. scripts/render_chrome.py를 실행하면 브라우저 디자인에서 투명한 조작부 오버레이와 네 배경의 본 화면·썸네일 리소스, 글자·버튼 위치를 함께 내보냅니다. Android는 생성된 res/raw/face_layout.json과 res/drawable-nodpi 리소스를 읽어 현재 시각, 운전자·기기 이름, 날씨, 터치 영역을 그립니다. 애플리케이션에서 브라우저 서버를 실행할 필요가 없습니다. [폰 프로젝션 상태 방송 참조](https://github.com/dlatnqls0815-spec/k8-ccnc-home-theme/blob/main/src/io/github/k8home/PopupGuardService.java) · [차량 Bluetooth 이름 조회 참조](https://github.com/dlatnqls0815-spec/k8-ccnc-home-theme/blob/main/src/io/github/k8home/StockPhone.java)

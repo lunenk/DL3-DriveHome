@@ -1,0 +1,182 @@
+diff --git a/k5-rc8/1.5/hotspot.sh b/k5-rc8/1.5/hotspot.sh
+index 9729e8e95dc2a4d13aab4550bfe53eee1febe866..1b92f7a8da7bc3953c04db12ba3a2df781cf5dbe 100755
+--- a/k5-rc8/1.5/hotspot.sh
++++ b/k5-rc8/1.5/hotspot.sh
+@@ -95,6 +95,7 @@ owns_port() {
+ 
+ stop_ap() {
+     if [ "$READY" = 1 ]; then
++        publish_ap_state waiting
+         setprop sys.kp.dongle 0
+         setprop sys.kp.aa_ap 0
+     fi
+@@ -304,6 +305,31 @@ maintain_ap() {
+     start_ap
+ }
+ 
++# One volatile atomic snapshot. Only fixed state tokens leave the service.
++# Independent from optional diagnostics, and never a prerequisite for AP operation.
++publish_ap_state() {
++    case "$1" in ready|replug|unrecognized|driver|stopped|failed|waiting) ;; *) return 0 ;; esac
++    AP_OBSERVED=$1
++    uptime_seconds || return 0
++    if [ "$AP_LAST" = "$1" ] && [ "$((SECONDS_UP - AP_PUBLISHED_AT))" -lt 15 ]; then
++        return 0
++    fi
++    if setprop sys.kp.dl3_ap_state "$SECONDS_UP $1"; then
++        AP_LAST=$1; AP_PUBLISHED_AT=$SECONDS_UP
++    fi
++    return 0
++}
++
++finish_service() {
++    case "$1:$AP_OBSERVED" in
++        0:*) ap_final_state=stopped ;;
++        *:driver) ap_final_state=driver ;;
++        *) ap_final_state=failed ;;
++    esac
++    [ "$AP_CLEANUP" != 1 ] || stop_ap
++    publish_ap_state "$ap_final_state"
++}
++
+ status() {
+     [ "$LAST_STATUS" = "$*" ] && return 0
+     LAST_STATUS=$*
+@@ -347,18 +373,18 @@ load_driver() {
+         last=; count=0
+     fi
+     if [ "$last" = "$boot_id" ] || [ "$count" -ge 2 ]; then
+-        status "Driver load held after an unsuccessful attempt: $MODULE"; return 1
++        publish_ap_state driver; status "Driver load held after an unsuccessful attempt: $MODULE"; return 1
+     fi
+     entry=$("$BB" grep "  drv/$BOARD/$MODULE[.]ko$" "$APP/SHA256SUMS")
+     [ -n "$entry" ] && (cd "$APP" && echo "$entry" | "$BB" sha256sum -c -) ||
+-        { status "Driver integrity check failed"; return 1; }
++        { publish_ap_state driver; status "Driver integrity check failed"; return 1; }
+     "$BB" rm -f "$STATE/owner-$MODULE" || return 1
+     echo "$boot_id $((count+1))" > "$marker.tmp" &&
+         "$BB" mv "$marker.tmp" "$marker" && "$BB" sync || return 1
+     set -- "ifname=$WIF" 'if2name=kpp%d'
+     [ "$MODULE" != 8851bu ] || set -- "$@" rtw_country_code=KR
+     insmod "$APP/drv/$BOARD/$MODULE.ko" "$@" ||
+-        { status "Kernel refused $MODULE on $BOARD"; return 1; }
++        { publish_ap_state driver; status "Kernel refused $MODULE on $BOARD"; return 1; }
+     echo "$boot_id $WIF" > "$STATE/owner-$MODULE.tmp" &&
+         "$BB" mv "$STATE/owner-$MODULE.tmp" "$STATE/owner-$MODULE" &&
+         "$BB" rm -f "$marker" && "$BB" sync
+@@ -391,6 +417,7 @@ ax_stage_label() {
+ prepare_driver() {
+     [ "$MODULE" = 8851bu ] && [ "$AX_TRIAL" = idle ] || return 0
+     if ! get_ap_profile; then
++        publish_ap_state failed
+         status "$failure"
+         sleep "$profile_delay"
+         case "$profile_delay" in 2|4|8) profile_delay=$((profile_delay * 2));; *) profile_delay=30;; esac
+@@ -399,6 +426,7 @@ prepare_driver() {
+     AX_TRIAL=pending; AX_STAGE=
+     if ! ax_stage "$1"; then
+         AX_TRIAL=idle
++        publish_ap_state failed
+         status "AX900mini 시작 보호 기록 저장 실패"
+         sleep 30
+         return 1
+@@ -425,7 +453,7 @@ ax_absent() {
+     if [ -z "$AX_ABSENT_SINCE" ]; then AX_ABSENT_SINCE=$SECONDS_UP; return 0; fi
+     [ "$((SECONDS_UP - AX_ABSENT_SINCE))" -ge 10 ] || return 0
+     if "$BB" rm -f "$AX_PENDING" && "$BB" sync; then
+-        AX_TRIAL=idle; AX_HELD=0; AX_SEEN=0
++        AX_TRIAL=idle; AX_HELD=0; AX_SEEN=0; AP_WAIT_REINSERT=1
+         status "AX900mini 분리 확인 · 다시 연결 가능"
+     fi
+ }
+@@ -439,7 +467,7 @@ boot() {
+     sync_state "미실행" || :
+     "$BB" printf '%s\n' "$boot_id" > "$STATE/status.boot.tmp" &&
+         "$BB" mv "$STATE/status.boot.tmp" "$STATE/status.boot" || return 1
+-    while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done
++    while [ "$(getprop sys.boot_completed)" != 1 ]; do publish_ap_state waiting; sleep 2; done
+     [ "$(getprop ro.build.product)" = "$PRODUCT" ] &&
+         [ "$(getprop ro.mobis.onebindir)" = dl3hev22_kr ] ||
+         { status "지원 대상 DL3 HEV 펌웨어 확인 실패"; return 1; }
+@@ -475,8 +503,7 @@ boot() {
+     BID=$boot_id; AP_IP=192.168.43.1; PROC=/proc; PROCNET=/proc/net; BB_OWN=$BB
+     DNSPID="$STATE/dns.pid"; DNSIN="$STATE/dns.in"
+     "$BB" rm -f "$STATE/active"
+-    trap 'stop_ap' EXIT
+-    trap 'exit 0' TERM INT HUP
++    AP_CLEANUP=1
+     find_usb || :
+     while :; do
+         if [ "$MODULE" = 8851bu ]; then
+@@ -487,6 +514,12 @@ boot() {
+         PORT_REASON=
+         if [ -z "$MODULE" ]; then
+             [ -z "$HA$DH" ] || stop_ap
++            if [ "$AX_HELD" = 1 ] || [ "$AX_TRIAL" = pending ] || [ "$AP_WAIT_REINSERT" = 1 ]; then
++                publish_ap_state replug
++            else
++                # The completed scan recognized no supported AP dongle.
++                publish_ap_state unrecognized
++            fi
+             if [ "$previous" != absent ]; then
+                 if [ "$AX_HELD" = 1 ]; then
+                     if [ "$AX_SEEN" = 1 ]; then status "AX 분리 확인 중"
+@@ -504,9 +537,9 @@ boot() {
+                 case "$delay" in 1|2|4|8) delay=$((delay*2)) ;; *) delay=30 ;; esac
+             fi
+         else
+-            delay=1
++            delay=1; AP_WAIT_REINSERT=0
+             if [ "$previous" != "$DEVICE:$DEVICE_NUM:$MODULE" ]; then
+-                stop_ap; previous="$DEVICE:$DEVICE_NUM:$MODULE"; attempts=0; profile_delay=2
++                stop_ap; publish_ap_state waiting; previous="$DEVICE:$DEVICE_NUM:$MODULE"; attempts=0; profile_delay=2
+                 [ "$AX_TRIAL" != stable ] || AX_TRIAL=idle
+                 sync_state "이번 연결 미실행" || :
+                 status "Found $MODULE on ${DEVICE##*/}"
+@@ -514,11 +547,13 @@ boot() {
+             # A clean insmod return does not cover a later probe or AP failure.
+             # Guard only our AX driver and only when we would actually use it.
+             if [ "$MODULE" = 8851bu ] && [ "$AX_HELD" = 1 ]; then
++                publish_ap_state replug
+                 status "AX 보류 · 분리 후 대기"
+                 sleep 5
+             elif [ ! -d "/sys/module/$MODULE" ]; then
+                 WIF=dl3ap0
+                 if [ -e "/sys/class/net/$WIF" ]; then
++                    publish_ap_state failed
+                     status "$WIF already belongs to another device"; sleep 30
+                 elif prepare_driver driver; then
+                     load_driver || return 1
+@@ -528,9 +563,12 @@ boot() {
+                 if ! prepare_driver interface; then refresh_usb || :; continue; fi
+                 failure="Waiting for stock Wi-Fi settings or AP startup"
+                 if maintain_ap; then
++                    if [ "$READY" = 1 ]; then publish_ap_state ready
++                    else publish_ap_state stopped; fi
+                     attempts=0; status "AP active: $MODULE $WIF"
+                     [ "$MODULE" != 8851bu ] || ax_check_healthy
+                 else
++                    publish_ap_state failed
+                     AX_HEALTHY_SINCE=
+                     [ "$attempts" -ge 6 ] || attempts=$((attempts+1))
+                     status "$failure"
+@@ -538,6 +576,7 @@ boot() {
+                 if [ "$READY" = 1 ] || [ "$attempts" -ge 6 ]; then sleep 60; else sleep 5; fi
+             else
+                 [ -z "$HA$DH" ] || stop_ap
++                publish_ap_state stopped
+                 status "${PORT_REASON:-Waiting for a verified $MODULE USB interface}"; sleep 15
+             fi
+         fi
+@@ -553,4 +592,10 @@ owned_driver() {
+     WIF=$owner_if
+ }
+ 
+-if [ "${DL3_LIB_ONLY:-0}" != 1 ]; then boot; fi
++if [ "${DL3_LIB_ONLY:-0}" != 1 ]; then
++    AP_LAST=; AP_PUBLISHED_AT=0; AP_OBSERVED=waiting; AP_CLEANUP=0; AP_WAIT_REINSERT=0
++    trap 'finish_service "$?"' EXIT
++    trap 'exit 0' TERM INT HUP
++    publish_ap_state waiting
++    boot
++fi

@@ -1,0 +1,17 @@
+@font-face {
+  font-family: DriveKorean;
+  src: url("android-launcher/assets/Pretendard-Regular.otf") format("opentype");
+  font-weight: 400;
+}
+@font-face {
+  font-family: DriveKorean;
+  src: url("android-launcher/assets/Pretendard-SemiBold.otf") format("opentype");
+  font-weight: 600;
+}
+@font-face {
+  font-family: DriveDigits;
+  src: url("android-launcher/assets/Barlow-Light.ttf") format("truetype");
+  font-weight: 300;
+}
+:root { font-family: DriveKorean,"Malgun Gothic",sans-serif }
+#clock, #temperature { font-family: DriveDigits, sans-serif; font-weight: 300 }
