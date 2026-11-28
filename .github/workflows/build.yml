@@ -4,7 +4,7 @@ name: Drive Home APK
 # (the copy kept in the private lunenk/DL3-signing-keys repository); a build without it is not signed.
 on:
   push:
-    branches: [main]
+    branches: [main, "claude/**"]
   pull_request:
   workflow_dispatch:
 permissions:
