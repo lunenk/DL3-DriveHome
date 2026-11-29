@@ -45,7 +45,7 @@ final class DriveFace {
     private final FaceLayout.Box deviceBox, modeBox, nameBox, narrativeBox, weatherBox, tempBox;
     private Boolean profileVisible;
 
-    DriveFace(Activity activity, final Runnable refreshClock, Runnable projection, Runnable apDetails, Runnable nemesis, Runnable home) {
+    DriveFace(Activity activity, final Runnable refreshClock, Runnable projection, Runnable apDetails, final Runnable refreshAp, Runnable nemesis, Runnable home) {
         this.activity = activity;
         design = new FaceLayout(activity);
         korean = font("Pretendard-Regular.otf");
@@ -89,6 +89,13 @@ final class DriveFace {
                 }
             }
             public void chooseHome() { HomeChooser.ask(DriveFace.this.activity); }
+            public void applyApSource(boolean stock) {
+                if (ApStatus.saveStockSource(DriveFace.this.activity,stock)) {
+                    refreshAp.run();
+                } else {
+                    Toast.makeText(DriveFace.this.activity,"Wi-Fi 표시 설정을 저장할 수 없습니다.",Toast.LENGTH_SHORT).show();
+                }
+            }
             public void apply(Wallpaper chosen) {
                 if (chosen.save(DriveFace.this.activity)) {
                     selectedWallpaper = chosen;
@@ -105,7 +112,7 @@ final class DriveFace {
         clockTarget.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         clockTarget.setOnLongClickListener(new View.OnLongClickListener() {
             public boolean onLongClick(View v) {
-                menu.show(selectedWallpaper,ClockFormat.is24Hour(DriveFace.this.activity));
+                menu.show(selectedWallpaper,ClockFormat.is24Hour(DriveFace.this.activity),ApStatus.stockSource(DriveFace.this.activity));
                 return true;
             }
         });
@@ -163,7 +170,7 @@ final class DriveFace {
         }
         int color = design.apColor(tone);
         apGlyph.setColorFilter(color, android.graphics.PorterDuff.Mode.SRC_IN);
-        apGlyph.setContentDescription("네메시스 AP. " + state.label() + ". " + state.description());
+        apGlyph.setContentDescription("Wi-Fi 상태. " + state.label() + ". " + state.description());
     }
 
     void nemesisIcon(Drawable installed) {

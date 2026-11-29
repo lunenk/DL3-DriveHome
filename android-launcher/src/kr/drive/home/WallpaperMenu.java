@@ -25,6 +25,7 @@ final class WallpaperMenu {
         void apply(Wallpaper wallpaper);
         void applyClock(boolean use24Hour);
         void chooseHome();
+        void applyApSource(boolean stock);
     }
 
     private static final int PANEL = 0xff18222e;
@@ -50,7 +51,7 @@ final class WallpaperMenu {
         this.scale = Math.min(Math.max(0.85f, scale), Math.min(size.x / 730f, size.y / 418f));
     }
 
-    void show(final Wallpaper selected, final boolean use24Hour) {
+    void show(final Wallpaper selected, final boolean use24Hour, final boolean stockAp) {
         final Dialog dialog = newDialog("런처 메뉴");
         LinearLayout panel = panel(dialog, "런처 메뉴");
         TextView wallpapers = button("배경화면", false);
@@ -70,6 +71,16 @@ final class WallpaperMenu {
         panel.addView(clock, clockRow);
         clock.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View view) { chooseClock(use24Hour, dialog); }
+        });
+        // 1.1.0-beta1 (Claude, 2026-11-29): which Wi-Fi the AP icon reports, the USB dongle's or the built-in one.
+        TextView wifi = button("Wi-Fi 표시", false);
+        wifi.setGravity(Gravity.CENTER_VERTICAL | Gravity.LEFT);
+        wifi.setPadding(px(18), 0, px(18), 0);
+        LinearLayout.LayoutParams wifiRow = new LinearLayout.LayoutParams(MATCH, px(56));
+        wifiRow.topMargin = px(8);
+        panel.addView(wifi, wifiRow);
+        wifi.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View view) { chooseApSource(stockAp, dialog); }
         });
         // 1.0.4 (Claude, 2026-11-28): ask again which app the home button opens.
         TextView home = button("기본 홈 다시 선택", false);
@@ -112,6 +123,28 @@ final class WallpaperMenu {
                 dialog.dismiss();
                 menu.dismiss();
                 listener.applyClock(twentyFour.isChecked());
+            }
+        });
+        present(dialog, 412);
+    }
+
+    private void chooseApSource(boolean stockAp, final Dialog menu) {
+        final Dialog dialog = newDialog("Wi-Fi 표시");
+        LinearLayout panel = panel(dialog, "Wi-Fi 표시");
+        final RadioGroup sources = new RadioGroup(context);
+        panel.addView(sources, new LinearLayout.LayoutParams(MATCH, WRAP));
+        RadioButton dongle = clockOption("동글 AP (무선랜카드)");
+        final RadioButton stock = clockOption("순정 AP (차량 내장 Wi-Fi)");
+        sources.addView(dongle, new RadioGroup.LayoutParams(MATCH, px(54)));
+        RadioGroup.LayoutParams row = new RadioGroup.LayoutParams(MATCH, px(54));
+        row.topMargin = px(8);
+        sources.addView(stock, row);
+        sources.check(stockAp ? stock.getId() : dongle.getId());
+        actions(panel, dialog, new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                dialog.dismiss();
+                menu.dismiss();
+                listener.applyApSource(stock.isChecked());
             }
         });
         present(dialog, 412);

@@ -13,15 +13,15 @@
   const wallpaperKey = 'gen5w.wallpaper';
   const clockFormatKey = 'gen5w.clockFormat';
   const apStates = {
-    ready: ['healthy', '연결됨', '포트, 무선 AP, DHCP 및 IP 정상'],
-    replug: ['pending', '재장착 필요', '연결 보류, 제거 후 재장착 필요'],
-    unrecognized: ['error', '미인식', '어댑터 미인식'],
-    driver: ['error', '드라이버 오류', '드라이버 설치 또는 로드 실패'],
-    stopped: ['error', '서비스 중지', 'AP 서비스 비활성'],
-    failed: ['error', '연결 오류', 'AP 서비스 연결 오류'],
-    waiting: ['unknown', '확인 대기', '상태 확인 중'],
-    stale: ['unknown', '확인 대기', '상태 정보 갱신 지연'],
-    missing: ['unknown', '확인 대기', '상태 정보 없음'],
+    ready: ['healthy', '정상', 'Wi-Fi가 켜져 있습니다'],
+    replug: ['pending', '다시 꽂기 필요', '무선랜카드를 뽑았다가 다시 꽂아 주세요'],
+    unrecognized: ['error', '인식 안 됨', '무선랜카드가 인식되지 않았습니다'],
+    driver: ['error', '드라이버 문제', '무선랜카드 드라이버를 불러오지 못했습니다'],
+    stopped: ['error', '서비스 멈춤', 'Wi-Fi 서비스가 멈췄습니다'],
+    failed: ['error', '오류', 'Wi-Fi를 켜지 못했습니다'],
+    waiting: ['unknown', '준비 중', 'Wi-Fi를 켜는 중입니다'],
+    stale: ['unknown', '확인 안 됨', 'Wi-Fi 상태 정보가 늦어지고 있습니다'],
+    missing: ['unknown', '확인 안 됨', 'Wi-Fi 상태 정보가 없습니다'],
   };
   const settings = {
     time: new URLSearchParams(location.search).get('preview') === 'morning' ? '09:41' : '',
@@ -86,7 +86,7 @@
     const [tone, apLabel, reason] = apStates[settings.apState] || apStates.missing;
     const apStatus = byId('ap-status');
     apStatus.dataset.tone = tone;
-    apStatus.setAttribute('aria-label', '네메시스 AP 서비스 dl3ap0 ' + apLabel + ', ' + reason);
+    apStatus.setAttribute('aria-label', 'Wi-Fi 상태 ' + apLabel + '. ' + reason);
     apStatus.title = apStatus.getAttribute('aria-label');
     const { weather, temperature, projection, bluetooth } = settings;
     document.body.dataset.weather = weather;
@@ -345,13 +345,13 @@
             <label>폰 프로젝션<select name="projection"><option value="carplay">Apple CarPlay</option><option value="android">Android Auto</option><option value="none">연결 안 됨</option></select></label>
             <label>블루투스<select name="bluetooth"><option value="on">연결됨</option><option value="off">연결 안 됨</option></select></label>
             <label class="device-field">표시할 기기 이름<input name="deviceName" type="text" autocomplete="off" placeholder="이름 정보 없음"></label>
-            <label class="device-field">네메시스 AP 서비스 상태 (dl3ap0)
+            <label class="device-field">Wi-Fi 상태
               <select name="apState">
-                <option value="missing">상태 정보 없음</option><option value="stale">상태 정보 갱신 지연</option>
-                <option value="waiting">상태 확인 중</option><option value="unrecognized">어댑터 미인식</option>
-                <option value="driver">드라이버 오류</option><option value="stopped">서비스 중지</option>
-                <option value="failed">연결 오류</option><option value="replug">제거 후 재장착 필요</option>
-                <option value="ready">포트·무선 AP·DHCP·IP 모두 정상</option>
+                <option value="missing">확인 안 됨 (정보 없음)</option><option value="stale">확인 안 됨 (정보 늦음)</option>
+                <option value="waiting">준비 중</option><option value="unrecognized">무선랜카드 인식 안 됨</option>
+                <option value="driver">드라이버 문제</option><option value="stopped">서비스 멈춤</option>
+                <option value="failed">오류</option><option value="replug">다시 꽂기 필요</option>
+                <option value="ready">정상</option>
               </select>
             </label>
           </div>

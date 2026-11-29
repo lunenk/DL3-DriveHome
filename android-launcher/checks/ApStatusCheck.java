@@ -15,6 +15,11 @@ public final class ApStatusCheck {
         List<String> got = ApStatus.problems(ApStatus.read(raw, now), carplay);
         if (!wanted.equals(got)) throw new AssertionError("AP problems for " + raw + ": " + got);
     }
+    private static void stock(ApStatus.State state, List<String> lines, boolean chip, Boolean apOn, long now, int carplay) {
+        checks++;
+        ApStatus.Report r = ApStatus.stock(chip, apOn, now);
+        if (state != r.state || !lines.equals(ApStatus.problems(r, carplay))) throw new AssertionError("stock AP " + chip + " " + apOn + " " + now + ": " + r.state + " " + ApStatus.problems(r, carplay));
+    }
     private static void links(int wanted, String... lines) {
         checks++;
         if (wanted != ApStatus.carplayLinks(Arrays.asList(lines))) throw new AssertionError("CarPlay links " + wanted);
@@ -46,21 +51,38 @@ public final class ApStatusCheck {
         }
         expect(ApStatus.State.UNKNOWN, "0 ready", -1);
 
-        // the tap lists only what is not right
+        // the tap lists only what is not right, in plain words (1.1.0-beta1)
         shows(Collections.<String>emptyList(), "100 ready ok", 120, 1);
         shows(Collections.<String>emptyList(), "100 ready ok", 120, -1);
-        shows(Arrays.asList("CarPlay 무선 연결 없음"), "100 ready ok", 120, 0);
-        shows(Arrays.asList("× 지원 동글 미감지"), "100 unrecognized none", 120, 0);
-        shows(Arrays.asList("× 드라이버 적재 실패 후 보류"), "100 driver held", 120, 0);
-        shows(Arrays.asList("× AX 보류 · 뽑았다가 다시 연결"), "100 replug ax-held", 120, 0);
-        shows(Arrays.asList("× 핫스팟 기동 반복 실패"), "100 failed start", 120, 0);
-        shows(Arrays.asList("▲ 준비 중 · 핫스팟 기동 대기"), "100 waiting start", 120, 0);
-        shows(Arrays.asList("× 서비스 중지 · 지원 대상 펌웨어 아님"), "100 stopped firmware", 9000, 0);
-        shows(Arrays.asList("× 핫스팟 서비스 종료"), "100 stopped exit", 9000, 0);
-        shows(Arrays.asList("× 핫스팟 서비스 응답 없음"), "100 ready ok", 300, 0);
-        shows(Arrays.asList("× 핫스팟 상태 보고 없음 (1.5.16 이상 필요)"), "", 300, 0);
-        shows(Arrays.asList("× 연결 오류"), "100 failed", 120, 0);
-        shows(Arrays.asList("× 연결 오류"), "100 failed brand-new", 120, 0);
+        shows(Arrays.asList("Wi-Fi는 켜져 있지만 무선 CarPlay로 연결된 아이폰이 없습니다."), "100 ready ok", 120, 0);
+        shows(Arrays.asList("무선랜카드가 인식되지 않았습니다. 무선랜카드(AX900mini)를 꽂아 주세요."), "100 unrecognized none", 120, 0);
+        shows(Arrays.asList("무선랜카드 드라이버를 불러오지 못했습니다. 차량을 다시 시작해 주세요."), "100 driver held", 120, 0);
+        shows(Arrays.asList("무선랜카드를 뽑았다가 다시 꽂아 주세요."), "100 replug ax-held", 120, 0);
+        shows(Arrays.asList("무선랜카드를 뽑고 잠시 기다려 주세요."), "100 replug ax-out", 120, 0);
+        shows(Arrays.asList("무선랜카드가 빠진 것을 확인했습니다. 이제 다시 꽂아 주세요."), "100 replug ax-back", 120, 0);
+        shows(Arrays.asList("Wi-Fi를 여러 번 켜지 못했습니다. 무선랜카드를 뽑았다가 다시 꽂아 주세요."), "100 failed start", 120, 0);
+        shows(Arrays.asList("Wi-Fi를 켜는 중입니다. 잠시 기다려 주세요."), "100 waiting start", 120, 0);
+        shows(Arrays.asList("Wi-Fi 서비스가 멈췄습니다. 이 내비게이션 펌웨어는 지원하지 않습니다."), "100 stopped firmware", 9000, 0);
+        shows(Arrays.asList("Wi-Fi 서비스가 멈췄습니다. 차량을 다시 시작해 주세요."), "100 stopped exit", 9000, 0);
+        shows(Arrays.asList("Wi-Fi 서비스가 응답하지 않습니다. 차량을 다시 시작해 주세요."), "100 ready ok", 300, 0);
+        shows(Arrays.asList("무선랜카드 Wi-Fi 서비스가 상태를 알려 주지 않습니다.",
+                "내장 Wi-Fi를 쓰는 차량이면 시계를 길게 눌러 ‘Wi-Fi 표시’를 ‘순정 AP’로 바꿔 주세요."), "", 300, 0);
+        shows(Arrays.asList("Wi-Fi를 켜지 못했습니다."), "100 failed", 120, 0);
+        shows(Arrays.asList("Wi-Fi를 켜지 못했습니다."), "100 failed brand-new", 120, 0);
+
+        // the built-in Wi-Fi (stock AP): never a crash or a wrong verdict, a hint when the dongle is the right pick
+        stock(ApStatus.State.READY, Collections.<String>emptyList(), false, true, 30, 0);
+        stock(ApStatus.State.READY, Collections.<String>emptyList(), true, true, 900, 0);
+        stock(ApStatus.State.WAITING, Arrays.asList("내장 Wi-Fi를 켜는 중입니다. 잠시 기다려 주세요."), true, false, 60, 0);
+        stock(ApStatus.State.FAILED, Arrays.asList("내장 Wi-Fi가 꺼져 있습니다. 차량을 다시 시작해 주세요."), true, false, 600, 0);
+        stock(ApStatus.State.WAITING, Arrays.asList("내장 Wi-Fi를 찾는 중입니다. 잠시 기다려 주세요."), false, false, 60, 0);
+        stock(ApStatus.State.UNRECOGNIZED, Arrays.asList("내장 Wi-Fi가 인식되지 않았습니다.",
+                "무선랜카드를 쓰는 차량이면 시계를 길게 눌러 ‘Wi-Fi 표시’를 ‘동글 AP’로 바꿔 주세요."), false, false, 600, 1);
+        stock(ApStatus.State.UNKNOWN, Arrays.asList("내장 Wi-Fi 상태를 읽을 수 없습니다."), true, null, 600, -1);
+        checks++;
+        if (!ApStatus.ok(ApStatus.stock(true, true, 9)).startsWith("내장 Wi-Fi")) throw new AssertionError("stock ok line");
+        checks++;
+        if (!ApStatus.ok(ApStatus.read("100 ready ok", 120)).startsWith("무선랜카드")) throw new AssertionError("dongle ok line");
 
         links(0);
         links(0, "  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode");
