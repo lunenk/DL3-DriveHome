@@ -78,10 +78,20 @@ final class ApStatus {
         return context.getSharedPreferences("home_ui", Context.MODE_PRIVATE);
     }
 
-    /** The launcher menu's choice: false the USB dongle's AP, true the built-in Wi-Fi's. Not chosen yet: the built-in one if its chip shows. */
+    /** The launcher menu's choice: false the USB dongle's AP, true the built-in Wi-Fi's. Not chosen yet: the built-in one
+     *  if its chip shows and the dongle's AP service isn't reporting (1.1.0-beta.2: a dongle car may have the chip too). */
     static boolean stockSource(Context context) {
         SharedPreferences p = settings(context);
-        return p.contains(SOURCE) ? p.getBoolean(SOURCE, false) : chipSeen();
+        return p.contains(SOURCE) ? p.getBoolean(SOURCE, false) : chipSeen() && !dongleReporting();
+    }
+
+    private static boolean dongleReporting() {
+        try {
+            Object raw = Class.forName("android.os.SystemProperties").getMethod("get", String.class).invoke(null, PROPERTY);
+            return raw instanceof String && !((String) raw).trim().isEmpty();
+        } catch (Exception | LinkageError ignored) {
+            return false;   // unreadable: the chip decides, as before
+        }
     }
 
     static boolean saveStockSource(Context context, boolean stock) {
