@@ -78,9 +78,10 @@ final class ApStatus {
         return context.getSharedPreferences("home_ui", Context.MODE_PRIVATE);
     }
 
-    /** The launcher menu's choice: false (default) the USB dongle's AP, true the built-in Wi-Fi's. */
+    /** The launcher menu's choice: false the USB dongle's AP, true the built-in Wi-Fi's. Not chosen yet: the built-in one if its chip shows. */
     static boolean stockSource(Context context) {
-        return settings(context).getBoolean(SOURCE, false);
+        SharedPreferences p = settings(context);
+        return p.contains(SOURCE) ? p.getBoolean(SOURCE, false) : chipSeen();
     }
 
     static boolean saveStockSource(Context context, boolean stock) {
