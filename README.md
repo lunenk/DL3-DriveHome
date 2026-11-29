@@ -91,6 +91,4 @@ NEMESIS가 필요합니다(1.17.1과 1.17.2에서 호환성 검증됨). 1.0.3부
 
 소스 구조와 빌드 방법은 [CLAUDE.md](CLAUDE.md)와 [android-launcher/README.md](android-launcher/README.md)에 있습니다. 에이전트 작업 규칙은 [AGENTS.md](AGENTS.md)를 보세요.
 
-이 저장소는 비공개 테스트 저장소에서 정식 빌드만 옮겨 온 것입니다. ChatGPT(Codex)가 0.x~1.0.1을 만들었고, Claude가 1.0.2와 이 저장소 정리, 이 안내문을 맡았습니다.
-
 버전별 개발 역할은 [기여자 목록](CONTRIBUTORS.md)에서 확인할 수 있습니다.
