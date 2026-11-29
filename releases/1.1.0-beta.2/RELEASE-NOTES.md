@@ -1,4 +1,6 @@
-Gen5W 내비게이션(NEMESIS)용 홈 화면 앱 드라이브 홈 **1.1.0-beta.2 시험판**입니다(NEMESIS 패키지 버전 1.0.99.2, 앱 코드 17). [DL3 Suite 1.1.0-beta.2](https://github.com/lunenk/DL3-Suite/releases/tag/v1.1.0-beta.2)에 들어 있는 것과 같은 패키지입니다. **실차에서는 아직 확인하지 않았습니다.**
+**통합 패키지용 시험판입니다.** [DL3 Suite 1.1.0-beta.3](https://github.com/lunenk/DL3-Suite/releases/tag/v1.1.0-beta.3)(순정 Wi-Fi 모듈 + Android Auto 시험판)과 함께 쓰려고 만들었고, 그 통합 설치 USB에 같은 패키지가 들어 있습니다. 드라이브 홈만 쓰려면 안정 버전 [1.0.4](https://github.com/lunenk/DL3-DriveHome/releases/tag/v1.0.4)를 설치하세요.
+
+Gen5W 내비게이션(NEMESIS)용 홈 화면 앱 드라이브 홈 **1.1.0-beta.2 시험판**입니다(NEMESIS 패키지 버전 1.0.99.2, 앱 코드 17). DL3 Suite 1.1.0-beta.2·1.1.0-beta.3에 들어 있는 것과 같은 패키지입니다. **실차에서는 아직 확인하지 않았습니다.**
 
 **beta1에서 바뀐 것**
 - ‘Wi-Fi 표시’를 아직 고르지 않았을 때, 내장 Wi-Fi 칩이 보여도 무선랜카드 AP 서비스가 상태를 알려 오면 ‘동글 AP’로 시작합니다. 내장 칩이 있는 차에서 무선랜카드를 쓰는 경우를 위한 것입니다.

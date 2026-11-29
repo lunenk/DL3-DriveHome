@@ -4,6 +4,8 @@ Gen5W 내비게이션(NEMESIS)에서 쓰는 홈 화면 앱입니다. K5 DL3에 �
 
 > **주의.** 개인이 만든 비공식 앱입니다. 설치와 사용 중에 생기는 모든 문제는 설치한 사용자에게 책임이 있습니다.
 
+> **🧪 시험판 1.1.0-beta.2 (1.0.99.2)는 통합 패키지용입니다.** [DL3 Suite 1.1.0-beta.3](https://github.com/lunenk/DL3-Suite/releases/tag/v1.1.0-beta.3)(순정 Wi-Fi 모듈 + Android Auto 시험판)과 함께 쓰려고 만든 판으로, 통합 설치 USB에 들어 있습니다. 실차 확인 전입니다. 이 저장소의 main 브랜치에는 시험판 소스가 들어 있습니다. 드라이브 홈만 쓰려면 [릴리스 페이지](https://github.com/lunenk/DL3-DriveHome/releases/latest)의 안정 버전 1.0.4를 설치하세요.
+
 ## 설치 방법
 
 **K5 DL3에서 통합 설치를 쓰는 경우.** [DL3-Suite](https://github.com/lunenk/DL3-Suite)의 통합 설치 USB에도 드라이브 홈이 들어 있습니다(통합 설치 1.0.1에는 1.0.2). 그 안내를 따르면 함께 설치됩니다.
@@ -99,4 +101,4 @@ NEMESIS가 필요합니다(1.17.1과 1.17.2에서 호환성 검증됨). 1.0.3부
 
 소스 구조와 빌드 방법은 [CLAUDE.md](CLAUDE.md)와 [android-launcher/README.md](android-launcher/README.md)에 있습니다. 에이전트 작업 규칙은 [AGENTS.md](AGENTS.md)를 보세요.
 
-이 저장소는 비공개 테스트 저장소에서 정식 빌드만 옮겨 온 것입니다. ChatGPT(Codex)가 0.x~1.0.1을 만들었고, Claude가 1.0.2와 이 저장소 정리, 이 안내문을 맡았습니다.
+버전별 개발 역할은 [기여자 목록](CONTRIBUTORS.md)에서 확인할 수 있습니다.
