@@ -4,6 +4,8 @@ Gen5W 내비게이션(NEMESIS)에서 쓰는 홈 화면 앱입니다. K5 DL3에 �
 
 > **주의.** 개인이 만든 비공식 앱입니다. 설치와 사용 중에 생기는 모든 문제는 설치한 사용자에게 책임이 있습니다.
 
+> **🧪 시험판 1.1.0-beta.2 (1.0.99.2)는 통합 패키지용입니다.** [DL3 Suite 1.1.0-beta.3](https://github.com/lunenk/DL3-Suite/releases/tag/v1.1.0-beta.3)(순정 Wi-Fi 모듈 + Android Auto 시험판)과 함께 쓰려고 만든 판으로, 통합 설치 USB에 들어 있습니다. 실차 확인 전입니다. 이 저장소의 main 브랜치에는 시험판 소스가 들어 있습니다. 드라이브 홈만 쓰려면 [릴리스 페이지](https://github.com/lunenk/DL3-DriveHome/releases/latest)의 안정 버전 1.0.4를 설치하세요.
+
 ## 설치 방법
 
 **K5 DL3에서 통합 설치를 쓰는 경우.** [DL3-Suite](https://github.com/lunenk/DL3-Suite)의 통합 설치 USB에도 드라이브 홈이 들어 있습니다(통합 설치 1.0.1에는 1.0.2). 그 안내를 따르면 함께 설치됩니다.
