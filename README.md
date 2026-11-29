@@ -90,3 +90,5 @@ NEMESIS가 필요합니다(1.17.1과 1.17.2에서 호환성 검증됨). 1.0.3부
 ## 개발
 
 소스 구조와 빌드 방법은 [CLAUDE.md](CLAUDE.md)와 [android-launcher/README.md](android-launcher/README.md)에 있습니다. 에이전트 작업 규칙은 [AGENTS.md](AGENTS.md)를 보세요.
+
+버전별 개발 역할은 [기여자 목록](CONTRIBUTORS.md)에서 확인할 수 있습니다.
