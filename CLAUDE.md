@@ -9,10 +9,10 @@ Android 4.4(API 19)용 가로 홈 런처다. 앱 패키지는 `kr.drive.home`, �
 | 홈 배치, 아이콘, 서체 | `index.html`, `shared-type.css` |
 | 브라우저 미리보기 동작과 모의 상태 | `launcher.js` |
 | Android 화면과 생명주기 | `android-launcher/src/kr/drive/home/` 아래 `DriveFace.java`, `FaceLayout.java`, `DriveHome.java` |
-| 차량 연동 | 같은 디렉터리의 `CarServices.java`(프로젝션·앱 실행), `PhoneLink.java`·`PhoneState.java`(휴대폰), `WeatherFeed.java`(날씨), `ApStatus.java`(핫스팟 상태) |
+| 차량 연동 | 같은 디렉터리의 `CarServices.java`(프로젝션·앱 실행), `PhoneLink.java`·`PhoneState.java`(휴대폰), `WeatherFeed.java`(날씨), `ApStatus.java`(Wi-Fi 상태: 동글 AP 서비스 보고 또는 순정 내장 Wi-Fi) |
 | 배경화면 | `horizon.webp`, `assets/wallpapers/`, Android의 `Wallpaper.java`와 `WallpaperMenu.java` |
 
-화면 좌표의 기준은 웹 레이아웃이다. 배치 변경 후 `scripts/render_chrome.py`를 실행하면 Android의 `res/raw/face_layout.json`과 `res/drawable-nodpi/`가 함께 갱신된다. HTML 요소 ID를 바꾸면 내보내기 스크립트의 선택자와 Android 쪽 조회 키도 함께 바꾼다. 오른쪽 위 AP·매니저·기본 홈은 기준 화면에서 각각 폭 72px, 중심 간격 84px이다. AP는 상태 표시이며 누르면 문제 항목만 담은 작은 창을 띄운다(Android만, 핫스팟 1.5.16 이상의 원인 단어 사용). 나머지 두 칸은 실행 버튼이다. 배경·시계 설정과 기본 홈 다시 선택(`HomeChooser.java`)은 시계를 길게 눌러 연다. 12·24시간제 선택은 `ClockFormat.java`가 저장하고 날씨 안내는 화면에 표시한다.
+화면 좌표의 기준은 웹 레이아웃이다. 배치 변경 후 `scripts/render_chrome.py`를 실행하면 Android의 `res/raw/face_layout.json`과 `res/drawable-nodpi/`가 함께 갱신된다. HTML 요소 ID를 바꾸면 내보내기 스크립트의 선택자와 Android 쪽 조회 키도 함께 바꾼다. 오른쪽 위 AP·매니저·기본 홈은 기준 화면에서 각각 폭 72px, 중심 간격 84px이다. AP는 상태 표시이며 누르면 문제 항목만 담은 작은 창을 띄운다(Android만, 핫스팟 1.5.16 이상의 원인 단어 사용). 동글 AP·순정 AP 중 무엇을 볼지는 런처 메뉴 ‘Wi-Fi 표시’가 `home_ui` 설정의 `ap_stock`에 저장한다. 나머지 두 칸은 실행 버튼이다. 배경·시계 설정과 기본 홈 다시 선택(`HomeChooser.java`)은 시계를 길게 눌러 연다. 12·24시간제 선택은 `ClockFormat.java`가 저장하고 날씨 안내는 화면에 표시한다.
 
 ## 웹 확인과 Android 리소스 생성
 

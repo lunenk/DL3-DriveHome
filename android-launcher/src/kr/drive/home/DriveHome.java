@@ -62,11 +62,12 @@ public final class DriveHome extends Activity {
         face = new DriveFace(this, new Runnable() { public void run() { showClock(); } },
                 new Runnable() { public void run() { enterProjection(); } },
                 new Runnable() { public void run() { showApProblems(nemesis); } },
+                new Runnable() { public void run() { ap.refresh(); } },
                 nemesis,
                 new Runnable() { public void run() {
                     try { car.startStock(); } catch (RuntimeException e) { toast("5W 기본 홈을 열 수 없습니다."); }
                 }});
-        ap = new ApStatus(new Runnable() { public void run() { face.apStatus(ap.state()); } });
+        ap = new ApStatus(this, new Runnable() { public void run() { face.apStatus(ap.state()); } });
         face.apStatus(ap.state());
         profile = new ProfileName(this,new Runnable() { public void run() { showClock(); } });
         links = new PhoneLink(this,new Runnable() { public void run() { showProjection(); } });
@@ -113,14 +114,14 @@ public final class DriveHome extends Activity {
                     new DialogInterface.OnClickListener() { public void onClick(DialogInterface d,int item) { enter(item == 1); } }).show();
         } else enter("Android Auto".equals(phone.mode));
     }
-    /** The AP icon's tap: the hotspot Launch page's verdict, cut down to what is not right. */
+    /** The AP icon's tap: the Wi-Fi status, cut down to what is not right. */
     private void showApProblems(final Runnable nemesis) {
         List<String> lines = ApStatus.problems(ap.report(), ApStatus.carplayLinks());
         TextView title = new TextView(this);
-        title.setText("핫스팟 상태"); title.setTypeface(face.korean); title.setTextSize(24);
+        title.setText(ApStatus.stockSource(this) ? "내장 Wi-Fi 상태" : "무선랜카드 Wi-Fi 상태"); title.setTypeface(face.korean); title.setTextSize(24);
         title.setPadding(20,16,20,12);
         TextView body = new TextView(this);
-        body.setText(lines.isEmpty() ? "● 핫스팟 켜짐 · 문제 없음" : TextUtils.join("\n", lines));
+        body.setText(lines.isEmpty() ? ApStatus.ok(ap.report()) : TextUtils.join("\n", lines));
         body.setTypeface(face.korean); body.setTextSize(20); body.setLineSpacing(0, 1.25f);
         body.setPadding(24,8,24,8);
         AlertDialog.Builder dialog = new AlertDialog.Builder(this).setCustomTitle(title).setView(body)

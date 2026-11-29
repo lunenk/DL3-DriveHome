@@ -293,13 +293,13 @@ with sync_playwright() as pw:
     page.locator('#narration').click()
     assert not page.locator('#launcher-dialog').is_visible()
     ap = page.locator('#ap-status')
-    assert '확인 대기' in ap.get_attribute('aria-label') and ap.get_attribute('data-tone') == 'unknown'
+    assert '확인 안 됨' in ap.get_attribute('aria-label') and ap.get_attribute('data-tone') == 'unknown'
     ap_samples = [
-        ('ready', 'healthy', '연결됨'), ('stale', 'unknown', '확인 대기'),
-        ('unrecognized', 'error', '미인식'), ('driver', 'error', '드라이버 오류'),
-        ('stopped', 'error', '서비스 중지'), ('failed', 'error', '연결 오류'),
-        ('replug', 'pending', '재장착 필요'), ('waiting', 'unknown', '확인 대기'),
-        ('missing', 'unknown', '확인 대기'),
+        ('ready', 'healthy', '정상'), ('stale', 'unknown', '확인 안 됨'),
+        ('unrecognized', 'error', '인식 안 됨'), ('driver', 'error', '드라이버 문제'),
+        ('stopped', 'error', '서비스 멈춤'), ('failed', 'error', '오류'),
+        ('replug', 'pending', '다시 꽂기 필요'), ('waiting', 'unknown', '준비 중'),
+        ('missing', 'unknown', '확인 안 됨'),
     ]
     colors = {'unknown': 'rgb(159, 171, 187)', 'error': 'rgb(237, 145, 140)',
               'pending': 'rgb(237, 188, 106)', 'healthy': 'rgb(132, 206, 171)'}
@@ -310,10 +310,10 @@ with sync_playwright() as pw:
         assert ap.get_attribute('data-tone') == tone and label in ap.get_attribute('aria-label')
         assert not ap.inner_text().strip() and ap.locator('svg').count() == 1
         assert ap.get_attribute('title') == ap.get_attribute('aria-label')
-        assert '네메시스 AP 서비스' in ap.get_attribute('aria-label')
+        assert 'Wi-Fi 상태' in ap.get_attribute('aria-label')
         assert page.locator('#ap-glyph path').first.evaluate('(e)=>getComputedStyle(e).stroke') == colors[tone]
         if report == 'replug':
-            assert '연결 보류, 제거 후 재장착 필요' in ap.get_attribute('aria-label')
+            assert '뽑았다가 다시 꽂아 주세요' in ap.get_attribute('aria-label')
         ap.click()
         assert not page.locator('#launcher-dialog').is_visible()
     open_settings()
@@ -359,7 +359,7 @@ with sync_playwright() as pw:
         }
         return Math.min(...interior) > 0 && Math.max(...interior) - Math.min(...interior) >= 75;
     }''', capture)
-    print('NEMESIS AP service: 9 icon-only states with color, accessible text and hover descriptions passed; official Manager artwork loads and shortcut returns focus')
+    print('Wi-Fi status: 9 icon-only states with color, accessible text and hover descriptions passed; official Manager artwork loads and shortcut returns focus')
     long_name = '아주 긴 휴대폰 이름 ' * 20 + '<b>test</b>'
     open_settings()
     name_field.fill(long_name)
