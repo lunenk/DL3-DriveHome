@@ -211,6 +211,7 @@ final class WallpaperMenu {
         choices.addView(hide, row);
         choices.check(state == SplitScreen.State.HIDDEN ? hide.getId() : stock.getId());
         String note = state == SplitScreen.State.HMGAPI ? "HMG-API판 Split Screen Blocker가 설치되어 있습니다. 그쪽을 먼저 제거하세요."
+                : state == SplitScreen.State.OLD_NEMESIS ? "NEMESIS " + SplitScreen.NEMESIS_MIN + " 이상에서만 쓸 수 있습니다. NEMESIS 매니저 Settings에서 Check for updates로 업데이트하세요."
                 : state == SplitScreen.State.UNKNOWN ? "NEMESIS 패키지 목록을 읽지 못했습니다."
                 : "바꾸면 NEMESIS가 설치·제거한 뒤 다시 시작해야 적용됩니다.";
         TextView hint = text(note, 17, regular);

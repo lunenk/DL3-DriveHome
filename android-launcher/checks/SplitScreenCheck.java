@@ -25,6 +25,18 @@ public final class SplitScreenCheck {
         expect(SplitScreen.queued(0, "queued 12 deflight.split-screen-blocker\n"), "queued");
         expect(!SplitScreen.queued(2, "queued 12 x"), "failed exit");
         expect(!SplitScreen.queued(0, "unknown command queue"), "no queue API");
+        expect(SplitScreen.supported(0, "1.17.1\n"), "1.17.1");
+        expect(SplitScreen.supported(0, "1.17.2"), "1.17.2");
+        expect(SplitScreen.supported(0, "1.18"), "1.18");
+        expect(SplitScreen.supported(0, "2.0.0"), "2.0.0");
+        expect(!SplitScreen.supported(0, "1.17"), "1.17");
+        expect(!SplitScreen.supported(0, "1.16.9"), "1.16.9");
+        expect(!SplitScreen.supported(0, "1.16"), "1.16");
+        expect(!SplitScreen.supported(0, "1.9.99"), "1.9.99");
+        expect(!SplitScreen.supported(0, "unknown command"), "unreadable");
+        expect(!SplitScreen.supported(0, ""), "empty");
+        expect(!SplitScreen.supported(127, "1.17.2"), "failed call");
+        expect(!SplitScreen.supported(0, null), "no output");
         System.out.println(cases + " split screen cases passed");
     }
 }

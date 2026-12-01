@@ -24,7 +24,10 @@ final class SplitScreen {
     private static final String ASSET = "split-screen-blocker/deflight.split-screen-blocker-1.3.0.zip";
     private static final String NEMESIS = "/system/xbin/nemesis";
 
-    enum State { STOCK, HIDDEN, HMGAPI, UNKNOWN }
+    /** 1.1.0-beta.5 (user, 2026-12-01: "1.16에서는 절대 설치되면 안돼"): the package needs NEMESIS 1.17.1 or later. */
+    static final String NEMESIS_MIN = "1.17.1";
+
+    enum State { STOCK, HIDDEN, HMGAPI, UNKNOWN, OLD_NEMESIS }
 
     interface Callback { void state(State state); }
 
@@ -40,6 +43,24 @@ final class SplitScreen {
         return hmgapi ? State.HMGAPI : ours ? State.HIDDEN : State.STOCK;
     }
 
+    /** `nemesis version` prints the bare version. Anything unreadable or below 1.17.1 is refused (fails closed). */
+    static boolean supported(int rc, String version) {
+        if (rc != 0 || version == null) return false;
+        String v = version.trim();
+        if (!v.matches("\\d+(\\.\\d+)*")) return false;
+        String[] a = v.split("\\."), b = NEMESIS_MIN.split("\\.");
+        for (int i = 0; i < Math.max(a.length, b.length); i++) {
+            long x = i < a.length ? Long.parseLong(a[i]) : 0, y = i < b.length ? Long.parseLong(b[i]) : 0;
+            if (x != y) return x > y;
+        }
+        return true;
+    }
+
+    private static boolean nemesisSupported() {
+        String[] v = nemesis("version");
+        return supported(Integer.parseInt(v[0]), v[1]);
+    }
+
     /** True when the queue took the job (`queued <seq> <id>`). */
     static boolean queued(int rc, String out) {
         return rc == 0 && out != null && out.contains("queued");
@@ -50,6 +71,10 @@ final class SplitScreen {
             @Override public void run() {
                 // Not `nemesis pkg-list`: on 1.17.1 it re-seeds and rewrites the registrations (see DL3 setup's Nemesis.java).
                 // The HMG-API version is a NEMESIS package when installed from the store, a mod folder when from HMG-API.
+                if (!nemesisSupported()) {
+                    activity.runOnUiThread(new Runnable() { public void run() { callback.state(SplitScreen.State.OLD_NEMESIS); } });
+                    return;
+                }
                 String[] r = nemesis("root", "-c", "for i in " + ID + " " + HMGAPI_ID
                         + "; do [ -d /data/nemesis/apps/$i ] && echo \"$i|\"; done; "
                         + "[ -d /data/hmgapi/mods/" + HMGAPI_MOD + " ] && echo \"" + HMGAPI_ID + "|\"; true");
@@ -64,7 +89,9 @@ final class SplitScreen {
         new Thread("drive-home-split") {
             @Override public void run() {
                 String[] r;
-                if (hide) {
+                if (!nemesisSupported()) {
+                    r = new String[]{"1", ""};   // checked again here: never queue on NEMESIS below 1.17.1
+                } else if (hide) {
                     File zip = copyAsset(activity);
                     r = zip == null ? new String[]{"1", ""} : nemesis("queue", "add", zip.getAbsolutePath());
                 } else {
@@ -75,7 +102,7 @@ final class SplitScreen {
                     public void run() {
                         Toast.makeText(activity, ok
                                 ? "NEMESIS가 " + (hide ? "설치" : "제거") + "합니다. 끝나면 나오는 안내에 따라 다시 시작하세요."
-                                : "NEMESIS 대기열에 넣지 못했습니다. NEMESIS 1.17.1 이상인지 확인하세요.", Toast.LENGTH_LONG).show();
+                                : "NEMESIS 대기열에 넣지 못했습니다. NEMESIS " + NEMESIS_MIN + " 이상인지 확인하세요.", Toast.LENGTH_LONG).show();
                     }
                 });
             }
