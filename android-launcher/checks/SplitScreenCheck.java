@@ -10,19 +10,31 @@ public final class SplitScreenCheck {
     }
 
     public static void main(String[] args) {
-        String base = "usb-handler|USB Handler|1|application\nkr.drive.home|드라이브 홈|0|application\n";
-        expect(SplitScreen.parse(0, base) == SplitScreen.State.STOCK, "not installed");
-        expect(SplitScreen.parse(0, base + "deflight.split-screen-blocker|Gen5W Split Screen Blocker|0|application\n")
-                == SplitScreen.State.HIDDEN, "installed");
-        expect(SplitScreen.parse(0, base + "hmgapi.gen5w-split-screen-blocker|Gen5W Split Screen Blocker (HMG-API)|0|application\n")
-                == SplitScreen.State.HMGAPI, "HMG-API version installed");
-        expect(SplitScreen.parse(0, base + "deflight.split-screen-blocker-old|x|0|application\n") == SplitScreen.State.STOCK,
-                "id must match whole");
-        expect(SplitScreen.parse(0, "deflight.split-screen-blocker|\n") == SplitScreen.State.HIDDEN, "root check output");
-        expect(SplitScreen.parse(0, "") == SplitScreen.State.STOCK, "root check, nothing installed");
-        expect(SplitScreen.parse(5, base) == SplitScreen.State.UNKNOWN, "failed call");
+        // 1.1.0-beta.6: the option installs the HMG-API version and needs HMG-API 1.1.0 (or 1.1.0-rc.10, the same code)
+        String v110 = "hmgapi-version 1.1.0\n";
+        expect(SplitScreen.parse(0, v110) == SplitScreen.State.STOCK, "HMG-API 1.1.0, nothing installed");
+        expect(SplitScreen.parse(0, "hmgapi-version 1.1.0-rc.10\n") == SplitScreen.State.STOCK, "rc.10 counts as 1.1.0");
+        expect(SplitScreen.parse(0, "hmgapi-version 1.1.1\n") == SplitScreen.State.STOCK, "1.1.1");
+        expect(SplitScreen.parse(0, "hmgapi-version 1.2.0-rc.1\n") == SplitScreen.State.STOCK, "1.2.0-rc.1 is above 1.1.0");
+        expect(SplitScreen.parse(0, "hmgapi-version 1.1.0-rc.9\n") == SplitScreen.State.OLD_HMGAPI, "rc.9");
+        expect(SplitScreen.parse(0, "hmgapi-version 1.1.0-beta.3\n") == SplitScreen.State.OLD_HMGAPI, "beta");
+        expect(SplitScreen.parse(0, "hmgapi-version 1.0.2\n") == SplitScreen.State.OLD_HMGAPI, "1.0.2");
+        expect(SplitScreen.parse(0, "hmgapi-version \n") == SplitScreen.State.OLD_HMGAPI, "no version line: refused");
+        expect(SplitScreen.parse(0, "hmgapi-version 1.1.0 (dev)\n") == SplitScreen.State.OLD_HMGAPI, "unknown form: refused");
+        expect("1.0.2".equals(SplitScreen.hmgapiVersion("x|\nhmgapi-version 1.0.2\n")), "version for the message");
+        expect(SplitScreen.hmgapiVersion("") == null, "no HMG-API: no version");
+        expect(SplitScreen.parse(0, "") == SplitScreen.State.NO_HMGAPI, "no HMG-API");
+        expect(SplitScreen.parse(0, "hmgapi.gen5w-split-screen-blocker|\n" + v110) == SplitScreen.State.HIDDEN, "installed");
+        expect(SplitScreen.parse(0, "hmgapi.gen5w-split-screen-blocker|\n") == SplitScreen.State.HIDDEN,
+                "installed, HMG-API gone: can still be removed");
+        expect(SplitScreen.parse(0, "mod-only\n" + v110) == SplitScreen.State.HMGAPI, "installed from the HMG-API app");
+        expect(SplitScreen.parse(0, "deflight.split-screen-blocker|\n" + v110) == SplitScreen.State.NEMESIS_ONLY, "NEMESIS-only version");
+        expect(SplitScreen.parse(0, "deflight.split-screen-blocker|\nhmgapi.gen5w-split-screen-blocker|\n")
+                == SplitScreen.State.NEMESIS_ONLY, "both: the NEMESIS-only one goes first");
+        expect(SplitScreen.parse(0, "hmgapi.gen5w-split-screen-blocker-old|\n" + v110) == SplitScreen.State.STOCK, "id must match whole");
+        expect(SplitScreen.parse(5, "") == SplitScreen.State.UNKNOWN, "failed call");
         expect(SplitScreen.parse(0, null) == SplitScreen.State.UNKNOWN, "no output");
-        expect(SplitScreen.queued(0, "queued 12 deflight.split-screen-blocker\n"), "queued");
+        expect(SplitScreen.queued(0, "queued 12 hmgapi.gen5w-split-screen-blocker\n"), "queued");
         expect(!SplitScreen.queued(2, "queued 12 x"), "failed exit");
         expect(!SplitScreen.queued(0, "unknown command queue"), "no queue API");
         expect(SplitScreen.supported(0, "1.17.1\n"), "1.17.1");
