@@ -19,7 +19,16 @@ public final class SplitScreenCheck {
         expect(SplitScreen.parse(0, "hmgapi-version 1.1.0-rc.9\n") == SplitScreen.State.OLD_HMGAPI, "rc.9");
         expect(SplitScreen.parse(0, "hmgapi-version 1.1.0-beta.3\n") == SplitScreen.State.OLD_HMGAPI, "beta");
         expect(SplitScreen.parse(0, "hmgapi-version 1.0.2\n") == SplitScreen.State.OLD_HMGAPI, "1.0.2");
-        expect(SplitScreen.parse(0, "hmgapi-version \n") == SplitScreen.State.OLD_HMGAPI, "no version line: refused");
+        expect(SplitScreen.parse(0, "hmgapi-installed\n") == SplitScreen.State.OLD_HMGAPI, "installed, no version: refused");
+        // 1.1.0-beta.8: the user's car (HMG-API 1.1.0) read as unknown; now built-ins only, and NEMESIS's package-version too
+        expect(SplitScreen.parse(0, "hmgapi-installed\nhmgapi-version 1.1.0\nhmgapi-package 1.1.0\n") == SplitScreen.State.STOCK, "both sources");
+        expect(SplitScreen.parse(0, "hmgapi-installed\nhmgapi-package 1.1.0\n") == SplitScreen.State.STOCK, "package-version only");
+        expect(SplitScreen.parse(0, "hmgapi-installed\nhmgapi-package 1.0.99.10\n") == SplitScreen.State.STOCK, "1.0.99.10 package");
+        expect(SplitScreen.parse(0, "hmgapi-installed\nhmgapi-package 1.0.99.9\n") == SplitScreen.State.OLD_HMGAPI, "1.0.99.9 package");
+        expect(SplitScreen.parse(0, "hmgapi-installed\nhmgapi-version 1.1.0 (dev)\nhmgapi-package 1.1.0\n") == SplitScreen.State.STOCK,
+                "odd installed.txt, good package");
+        expect(SplitScreen.parse(0, "hmgapi-installed\r\nhmgapi-version 1.1.0\r\n") == SplitScreen.State.STOCK, "CRLF");
+        expect("1.0.2".equals(SplitScreen.hmgapiVersion("hmgapi-installed\nhmgapi-version 1.0.2\n")), "old version for the message");
         expect(SplitScreen.parse(0, "hmgapi-version 1.1.0 (dev)\n") == SplitScreen.State.OLD_HMGAPI, "unknown form: refused");
         expect("1.0.2".equals(SplitScreen.hmgapiVersion("x|\nhmgapi-version 1.0.2\n")), "version for the message");
         expect(SplitScreen.hmgapiVersion("") == null, "no HMG-API: no version");
