@@ -4,15 +4,17 @@ Gen5W 내비게이션(NEMESIS)용 홈 화면 앱 드라이브 홈 **1.1.0-beta.6
 
 **beta.5에서 바뀐 것**
 - ‘우측 분할 화면’이 이제 DeFlight [Gen5W Split Screen Blocker](https://github.com/DeFlight/gen5w-split-screen-blocker)의 **HMG-API판**을 설치합니다(NEMESIS 스토어와 같은 `hmgapi.gen5w-split-screen-blocker`). beta.4·5가 설치하던 NEMESIS 전용판은 DL3에서 `RightScreenHome: porting failed`(rc=26)로 설치되지 않았고, HMG-API판은 DL3에서 동작했습니다.
-- 안에 든 모드는 원작자가 서명한 릴리스 파일(`gen5w-split-screen-blocker-v1.3.0.zip`) 그대로이고, HMG-API 1.1.0의 `mknemesismod.sh`로 묶은 뒤 depends에 `usb-handler@>=1.17.1`만 더했습니다. 원작자 키가 같아서 스토어판 위에도 업데이트로 설치됩니다.
-- HMG-API 앱에서 직접 설치한 경우는 HMG-API 앱의 Mods에서 켜고 끄라고, NEMESIS 전용판이 남아 있으면 먼저 제거하라고, HMG-API가 없으면 쓸 수 없다고 안내합니다.
+- 안에 든 모드는 원작자가 서명한 릴리스 파일(`gen5w-split-screen-blocker-v1.3.0.zip`) 그대로이고, HMG-API 1.1.0의 `mknemesismod.sh`로 묶은 뒤 패키지 의존성에 NEMESIS 1.17.1 이상과 HMG-API 1.1.0 이상을 넣었습니다. 원작자 키가 같아서 스토어판 위에도 업데이트로 설치됩니다.
+- 드라이브 홈 자체는 HMG-API 없이도 설치됩니다. ‘우측 분할 화면’을 켤 때만 HMG-API 1.1.0 이상이 설치되어 있는지 확인하고, 없거나 낮으면 이유와 함께 켤 수 없다고 안내합니다.
+- HMG-API 앱에서 직접 설치한 경우는 HMG-API 앱의 Mods에서 켜고 끄라고, NEMESIS 전용판이 남아 있으면 먼저 제거하라고 안내합니다.
+- NEMESIS 전용판을 설치하던 1.1.0-beta.4 릴리스는 내렸습니다.
 
 **beta.5까지의 변경 (요약)**
 - ‘우측 분할 화면’과 드라이브 홈 패키지 모두 NEMESIS **1.17.1 이상**에서만 설치됩니다.
 - 런처 메뉴 **시동 안전 안내**: 순정 ‘동의함’ 화면 자동 닫기(기본 끔).
 
 **주의**
-- ‘우측 분할 화면’은 **HMG-API**와 NEMESIS 1.17.1 이상이 필요합니다.
+- ‘우측 분할 화면’은 **HMG-API 1.1.0 이상**과 NEMESIS 1.17.1 이상이 필요합니다.
 - 바꾼 뒤 다시 시작해야 적용되고, ‘순정대로 표시’로 돌리면 제거 후 다시 시작해 돌아옵니다.
 - 처음 시험할 때는 주차 상태에서 확인하세요.
 
