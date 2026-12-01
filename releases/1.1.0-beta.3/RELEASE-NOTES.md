@@ -1,4 +1,4 @@
-**통합 패키지(DL3 Suite 1.1.0 시험판)용 시험판입니다.** 아직 통합 설치 USB(Suite 1.1.0-beta.4, 드라이브 홈 beta.2 포함)에는 들어 있지 않으니 아래 단독 USB로 업데이트하세요. 안정 버전은 [1.0.4](https://github.com/lunenk/DL3-DriveHome/releases/tag/v1.0.4)입니다.
+**통합 패키지(DL3 Suite 1.1.0 시험판)용 시험판입니다.** [DL3 Suite 1.1.0-beta.6](https://github.com/lunenk/DL3-Suite/releases/tag/v1.1.0-beta.6) 통합 설치 USB에 들어 있습니다. 드라이브 홈만 업데이트하려면 아래 단독 USB를 쓰세요. 안정 버전은 [1.0.4](https://github.com/lunenk/DL3-DriveHome/releases/tag/v1.0.4)입니다.
 
 Gen5W 내비게이션(NEMESIS)용 홈 화면 앱 드라이브 홈 **1.1.0-beta.3 시험판**입니다(NEMESIS 패키지 버전 1.0.99.3, 앱 코드 18). **실차에서는 아직 확인하지 않았습니다.**
 
