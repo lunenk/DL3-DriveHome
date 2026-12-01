@@ -8,39 +8,53 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 /**
- * 1.1.0-beta.4 (Claude, 2026-12-01): the launcher menu's "우측 분할 화면" option, without HMG-API.
+ * 1.1.0-beta.4 (Claude, 2026-12-01): the launcher menu's "우측 분할 화면" option.
  *
  * Hiding the right-hand split screen, its slide-out tab and its pop-ups is DeFlight's Gen5W Split Screen
- * Blocker, NEMESIS-only package (deflight.split-screen-blocker, MIT): a NEMESIS LivePatch of the stock
- * split-screen app that NEMESIS fits to the car's build at install time. It can't be switched at run time,
- * so the option installs or uninstalls that package through NEMESIS's queue (the same `nemesis queue`
- * commands the DL3 setup app uses); NEMESIS then asks for the restart that applies it. The package is
- * carried unchanged in assets/split-screen-blocker/ (see SOURCE.txt there).
+ * Blocker (MIT). It can't be switched at run time, so the option installs or uninstalls a NEMESIS package
+ * through NEMESIS's queue (the same `nemesis queue` commands the DL3 setup app uses); NEMESIS then asks for
+ * the restart that applies it.
+ *
+ * 1.1.0-beta.6 (Claude, 2026-12-01): the package is now the HMG-API version (hmgapi.gen5w-split-screen-blocker,
+ * the same id as the NEMESIS store's), because the NEMESIS-only LivePatch (deflight.split-screen-blocker) is
+ * fitted to US builds and NEMESIS refused it on a DL3 (RightScreenHome: porting failed, rc=26), while the
+ * HMG-API version, which finds its hook points in each car's own app, worked on the user's DL3. It needs
+ * HMG-API on the car. The mod inside is DeFlight's signed release zip, unchanged (see SOURCE.txt in
+ * assets/split-screen-blocker/).
  */
 final class SplitScreen {
-    static final String ID = "deflight.split-screen-blocker";
-    /** The HMG-API version of the same mod: only one of the two may be installed. */
-    static final String HMGAPI_ID = "hmgapi.gen5w-split-screen-blocker", HMGAPI_MOD = "gen5w-split-screen-blocker";
-    private static final String ASSET = "split-screen-blocker/deflight.split-screen-blocker-1.3.0.zip";
+    /** The package the option installs: the HMG-API version, as a NEMESIS package. */
+    static final String ID = "hmgapi.gen5w-split-screen-blocker", MOD = "gen5w-split-screen-blocker";
+    /** The NEMESIS-only version of the same mod: only one of the two may be installed. */
+    static final String NEMESIS_ONLY_ID = "deflight.split-screen-blocker";
+    /** What read()'s root check prints when HMG-API isn't on the car, or the mod is in HMG-API without a NEMESIS package. */
+    static final String NO_HMGAPI = "no-hmgapi", MOD_ONLY = "mod-only";
+    private static final String ASSET = "split-screen-blocker/hmgapi.gen5w-split-screen-blocker-1.3.0.zip";
     private static final String NEMESIS = "/system/xbin/nemesis";
 
     /** 1.1.0-beta.5 (user, 2026-12-01: "1.16에서는 절대 설치되면 안돼"): the package needs NEMESIS 1.17.1 or later. */
     static final String NEMESIS_MIN = "1.17.1";
 
-    enum State { STOCK, HIDDEN, HMGAPI, UNKNOWN, OLD_NEMESIS }
+    /** HMGAPI: installed from the HMG-API app (no NEMESIS package to remove). NEMESIS_ONLY: the other version is installed. */
+    enum State { STOCK, HIDDEN, HMGAPI, NEMESIS_ONLY, NO_HMGAPI, UNKNOWN, OLD_NEMESIS }
 
     interface Callback { void state(State state); }
 
-    /** Installed package ids, one per line as `id|…` (the root check in read() prints `id|`); a failed call is UNKNOWN. */
+    /** The root check in read() prints one token per line (`id|`, or NO_HMGAPI / MOD_ONLY); a failed call is UNKNOWN. */
     static State parse(int rc, String list) {
         if (rc != 0 || list == null) return State.UNKNOWN;
-        boolean ours = false, hmgapi = false;
+        boolean ours = false, other = false, hmgapi = true, modOnly = false;
         for (String line : list.split("\n")) {
             String id = line.split("\\|", 2)[0].trim();
             if (ID.equals(id)) ours = true;
-            if (HMGAPI_ID.equals(id)) hmgapi = true;
+            if (NEMESIS_ONLY_ID.equals(id)) other = true;
+            if (NO_HMGAPI.equals(id)) hmgapi = false;
+            if (MOD_ONLY.equals(id)) modOnly = true;
         }
-        return hmgapi ? State.HMGAPI : ours ? State.HIDDEN : State.STOCK;
+        if (other) return State.NEMESIS_ONLY;
+        if (ours) return State.HIDDEN;
+        if (modOnly) return State.HMGAPI;
+        return hmgapi ? State.STOCK : State.NO_HMGAPI;
     }
 
     /** `nemesis version` prints the bare version. Anything unreadable or below 1.17.1 is refused (fails closed). */
@@ -70,14 +84,15 @@ final class SplitScreen {
         new Thread("drive-home-split") {
             @Override public void run() {
                 // Not `nemesis pkg-list`: on 1.17.1 it re-seeds and rewrites the registrations (see DL3 setup's Nemesis.java).
-                // The HMG-API version is a NEMESIS package when installed from the store, a mod folder when from HMG-API.
+                // HMG-API counts as installed as its own NEMESIS package's preinstall checks it (hmgapid and uninstall.sh).
                 if (!nemesisSupported()) {
                     activity.runOnUiThread(new Runnable() { public void run() { callback.state(SplitScreen.State.OLD_NEMESIS); } });
                     return;
                 }
-                String[] r = nemesis("root", "-c", "for i in " + ID + " " + HMGAPI_ID
+                String[] r = nemesis("root", "-c", "for i in " + ID + " " + NEMESIS_ONLY_ID
                         + "; do [ -d /data/nemesis/apps/$i ] && echo \"$i|\"; done; "
-                        + "[ -d /data/hmgapi/mods/" + HMGAPI_MOD + " ] && echo \"" + HMGAPI_ID + "|\"; true");
+                        + "[ -d /data/hmgapi/mods/" + MOD + " ] && [ ! -d /data/nemesis/apps/" + ID + " ] && echo " + MOD_ONLY + "; "
+                        + "{ [ -x /system/bin/hmgapid ] && [ -f /data/hmgapi/uninstall.sh ]; } || echo " + NO_HMGAPI + "; true");
                 final SplitScreen.State s = parse(Integer.parseInt(r[0]), r[1]);
                 activity.runOnUiThread(new Runnable() { public void run() { callback.state(s); } });
             }

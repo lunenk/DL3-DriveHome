@@ -97,7 +97,7 @@ final class WallpaperMenu {
         safety.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View view) { chooseSafetyNotice(safetyAuto, dialog); }
         });
-        // 1.1.0-beta.4 (Claude, 2026-12-01): hide the right-hand split screen (DeFlight's NEMESIS-only package).
+        // 1.1.0-beta.4 (Claude, 2026-12-01): hide the right-hand split screen (DeFlight's Split Screen Blocker; beta.6: its HMG-API version).
         TextView split = button("우측 분할 화면", false);
         split.setGravity(Gravity.CENTER_VERTICAL | Gravity.LEFT);
         split.setPadding(px(18), 0, px(18), 0);
@@ -210,10 +210,12 @@ final class WallpaperMenu {
         row.topMargin = px(8);
         choices.addView(hide, row);
         choices.check(state == SplitScreen.State.HIDDEN ? hide.getId() : stock.getId());
-        String note = state == SplitScreen.State.HMGAPI ? "HMG-API판 Split Screen Blocker가 설치되어 있습니다. 그쪽을 먼저 제거하세요."
+        String note = state == SplitScreen.State.HMGAPI ? "HMG-API 앱에서 설치한 Split Screen Blocker가 있습니다. HMG-API 앱의 Mods에서 켜고 끄세요."
+                : state == SplitScreen.State.NEMESIS_ONLY ? "NEMESIS 전용판 Split Screen Blocker가 설치되어 있습니다. NEMESIS 매니저에서 먼저 제거하세요."
+                : state == SplitScreen.State.NO_HMGAPI ? "HMG-API가 설치되어 있어야 쓸 수 있습니다."
                 : state == SplitScreen.State.OLD_NEMESIS ? "NEMESIS " + SplitScreen.NEMESIS_MIN + " 이상에서만 쓸 수 있습니다. NEMESIS 매니저 Settings에서 Check for updates로 업데이트하세요."
                 : state == SplitScreen.State.UNKNOWN ? "NEMESIS 패키지 목록을 읽지 못했습니다."
-                : "바꾸면 NEMESIS가 설치·제거한 뒤 다시 시작해야 적용됩니다.";
+                : "HMG-API판을 NEMESIS로 설치·제거합니다. 바꾼 뒤 다시 시작해야 적용됩니다.";
         TextView hint = text(note, 17, regular);
         hint.setSingleLine(false);
         LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(MATCH, WRAP);
