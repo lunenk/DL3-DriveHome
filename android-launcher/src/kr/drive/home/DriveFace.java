@@ -100,6 +100,12 @@ final class DriveFace {
                 if (!StartupNotice.save(DriveFace.this.activity,on))
                     Toast.makeText(DriveFace.this.activity,"안전 안내 설정을 저장할 수 없습니다.",Toast.LENGTH_SHORT).show();
             }
+            public void openSplitScreen(final android.app.Dialog menuDialog) {
+                SplitScreen.read(DriveFace.this.activity, new SplitScreen.Callback() {
+                    public void state(SplitScreen.State state) { DriveFace.this.menu.chooseSplitScreen(state, menuDialog); }
+                });
+            }
+            public void applySplitScreen(boolean hide) { SplitScreen.apply(DriveFace.this.activity, hide); }
             public void apply(Wallpaper chosen) {
                 if (chosen.save(DriveFace.this.activity)) {
                     selectedWallpaper = chosen;

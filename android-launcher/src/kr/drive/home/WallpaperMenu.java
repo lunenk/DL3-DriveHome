@@ -27,6 +27,8 @@ final class WallpaperMenu {
         void chooseHome();
         void applyApSource(boolean stock);
         void applySafetyNotice(boolean on);
+        void openSplitScreen(Dialog menu);
+        void applySplitScreen(boolean hide);
     }
 
     private static final int PANEL = 0xff18222e;
@@ -49,8 +51,9 @@ final class WallpaperMenu {
         this.listener = listener;
         Point size = new Point();
         context.getWindowManager().getDefaultDisplay().getRealSize(size);
-        // 1.1.0-beta.3: the menu grew a fifth row (459 px at scale 1), so it still fits a 456 px high screen.
-        this.scale = Math.min(Math.max(0.85f, scale), Math.min(size.x / 730f, size.y / 482f));
+        // The menu's rows: 459 px at scale 1 with five (1.1.0-beta.3), 523 px with six (1.1.0-beta.4).
+        // Keep the same margin so it still fits a 456 px high screen.
+        this.scale = Math.min(Math.max(0.85f, scale), Math.min(size.x / 730f, size.y / 546f));
     }
 
     void show(final Wallpaper selected, final boolean use24Hour, final boolean stockAp, final boolean safetyAuto) {
@@ -93,6 +96,16 @@ final class WallpaperMenu {
         panel.addView(safety, safetyRow);
         safety.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View view) { chooseSafetyNotice(safetyAuto, dialog); }
+        });
+        // 1.1.0-beta.4 (Claude, 2026-12-01): hide the right-hand split screen (DeFlight's NEMESIS-only package).
+        TextView split = button("우측 분할 화면", false);
+        split.setGravity(Gravity.CENTER_VERTICAL | Gravity.LEFT);
+        split.setPadding(px(18), 0, px(18), 0);
+        LinearLayout.LayoutParams splitRow = new LinearLayout.LayoutParams(MATCH, px(56));
+        splitRow.topMargin = px(8);
+        panel.addView(split, splitRow);
+        split.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View view) { listener.openSplitScreen(dialog); }
         });
         // 1.0.4 (Claude, 2026-11-28): ask again which app the home button opens.
         TextView home = button("기본 홈 다시 선택", false);
@@ -182,6 +195,41 @@ final class WallpaperMenu {
             }
         });
         present(dialog, 412);
+    }
+
+    /** Opened once the installed state is read: installing or removing the package is the switch. */
+    void chooseSplitScreen(final SplitScreen.State state, final Dialog menu) {
+        final Dialog dialog = newDialog("우측 분할 화면");
+        LinearLayout panel = panel(dialog, "우측 분할 화면");
+        final RadioGroup choices = new RadioGroup(context);
+        panel.addView(choices, new LinearLayout.LayoutParams(MATCH, WRAP));
+        RadioButton stock = clockOption("순정대로 표시");
+        final RadioButton hide = clockOption("분할 화면·탭·팝업 숨기기");
+        choices.addView(stock, new RadioGroup.LayoutParams(MATCH, px(54)));
+        RadioGroup.LayoutParams row = new RadioGroup.LayoutParams(MATCH, px(54));
+        row.topMargin = px(8);
+        choices.addView(hide, row);
+        choices.check(state == SplitScreen.State.HIDDEN ? hide.getId() : stock.getId());
+        String note = state == SplitScreen.State.HMGAPI ? "HMG-API판 Split Screen Blocker가 설치되어 있습니다. 그쪽을 먼저 제거하세요."
+                : state == SplitScreen.State.UNKNOWN ? "NEMESIS 패키지 목록을 읽지 못했습니다."
+                : "바꾸면 NEMESIS가 설치·제거한 뒤 다시 시작해야 적용됩니다.";
+        TextView hint = text(note, 17, regular);
+        hint.setSingleLine(false);
+        LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(MATCH, WRAP);
+        hp.topMargin = px(10);
+        panel.addView(hint, hp);
+        final boolean usable = state == SplitScreen.State.STOCK || state == SplitScreen.State.HIDDEN;
+        stock.setEnabled(usable);
+        hide.setEnabled(usable);
+        actions(panel, dialog, new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                dialog.dismiss();
+                menu.dismiss();
+                boolean wanted = hide.isChecked();
+                if (usable && wanted != (state == SplitScreen.State.HIDDEN)) listener.applySplitScreen(wanted);
+            }
+        });
+        present(dialog, 460);
     }
 
     private RadioButton clockOption(String label) {

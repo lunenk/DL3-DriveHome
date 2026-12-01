@@ -28,8 +28,8 @@ jobs:
           set -eu
           export PLATFORM_JAR="$ANDROID_HOME/platforms/android-19/android.jar"
           mkdir -p "$RUNNER_TEMP/checks"
-          javac -encoding UTF-8 -cp "$PLATFORM_JAR" -d "$RUNNER_TEMP/checks" src/kr/drive/home/{ApStatus,ClockFormat,Briefing,PhoneState,StartupNotice}.java checks/*.java
-          for check in ApStatusCheck ClockFormatCheck BriefingCheck PhoneStateCheck StartupNoticeCheck; do
+          javac -encoding UTF-8 -cp "$PLATFORM_JAR" -d "$RUNNER_TEMP/checks" src/kr/drive/home/{ApStatus,ClockFormat,Briefing,PhoneState,StartupNotice,SplitScreen}.java checks/*.java
+          for check in ApStatusCheck ClockFormatCheck BriefingCheck PhoneStateCheck StartupNoticeCheck SplitScreenCheck; do
               java -cp "$RUNNER_TEMP/checks:$PLATFORM_JAR" "kr.drive.home.$check"
           done
       - name: Build and sign the APK
