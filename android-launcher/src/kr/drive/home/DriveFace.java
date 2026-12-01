@@ -96,6 +96,10 @@ final class DriveFace {
                     Toast.makeText(DriveFace.this.activity,"Wi-Fi 표시 설정을 저장할 수 없습니다.",Toast.LENGTH_SHORT).show();
                 }
             }
+            public void applySafetyNotice(boolean on) {
+                if (!StartupNotice.save(DriveFace.this.activity,on))
+                    Toast.makeText(DriveFace.this.activity,"안전 안내 설정을 저장할 수 없습니다.",Toast.LENGTH_SHORT).show();
+            }
             public void apply(Wallpaper chosen) {
                 if (chosen.save(DriveFace.this.activity)) {
                     selectedWallpaper = chosen;
@@ -112,7 +116,8 @@ final class DriveFace {
         clockTarget.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         clockTarget.setOnLongClickListener(new View.OnLongClickListener() {
             public boolean onLongClick(View v) {
-                menu.show(selectedWallpaper,ClockFormat.is24Hour(DriveFace.this.activity),ApStatus.stockSource(DriveFace.this.activity));
+                menu.show(selectedWallpaper,ClockFormat.is24Hour(DriveFace.this.activity),ApStatus.stockSource(DriveFace.this.activity),
+                        StartupNotice.enabled(DriveFace.this.activity));
                 return true;
             }
         });
