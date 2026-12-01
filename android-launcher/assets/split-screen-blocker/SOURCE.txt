@@ -1,0 +1,5 @@
+Gen5W Split Screen Blocker 1.3.0, NEMESIS-only package (id deflight.split-screen-blocker), by DeFlight, LLC. MIT License (LICENSE-DeFlight.txt).
+Built unchanged from https://github.com/DeFlight/gen5w-split-screen-blocker at 7d102e6c0f134de7358d7f47d6cc17d97a4bdd8d
+the same way as its build.sh (nemesis/porter + NEMESIS.data.in with @VERSION@=1.3.0, fixed 2026-01-01 timestamps).
+deflight.split-screen-blocker-1.3.0.zip sha256 26726f8a3a9238e317c70167ca7239cda7bfed8ffd03dcd759592143fc1a4e05
+Drive Home only hands this zip to NEMESIS's install queue when the launcher menu option is turned on (Claude, 2026-12-01).
