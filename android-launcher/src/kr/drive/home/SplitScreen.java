@@ -29,6 +29,8 @@ final class SplitScreen {
     static final String NEMESIS_ONLY_ID = "deflight.split-screen-blocker";
     /** What read()'s root check prints: the mod is in HMG-API without a NEMESIS package; HMG-API's installed version. */
     static final String MOD_ONLY = "mod-only", HMGAPI_VERSION = "hmgapi-version ";
+    /** 1.1.0-beta.8: HMG-API is installed (hmgapid and uninstall.sh), and its NEMESIS package's package-version. */
+    static final String HMGAPI_INSTALLED = "hmgapi-installed", HMGAPI_PACKAGE = "hmgapi-package ";
     private static final String ASSET = "split-screen-blocker/hmgapi.gen5w-split-screen-blocker-1.3.0.zip";
     private static final String NEMESIS = "/system/xbin/nemesis";
 
@@ -53,10 +55,17 @@ final class SplitScreen {
     static long[] hmgapiNumbers(String v) {
         if (v == null) return null;
         v = v.trim();
+        if (v.matches("\\d+(\\.\\d+){3,}")) {   // NEMESIS's package-version form (1.0.99.10 = 1.1.0-rc.10)
+            String[] p = v.split("\\.");
+            long[] out = new long[p.length];
+            for (int i = 0; i < p.length; i++) out[i] = Long.parseLong(p[i]);
+            return out;
+        }
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d+)\\.(\\d+)\\.(\\d+)(?:-(alpha|beta|rc)\\.(\\d+))?").matcher(v);
         if (!m.matches()) return null;
         long x = Long.parseLong(m.group(1)), y = Long.parseLong(m.group(2)), z = Long.parseLong(m.group(3));
         if (m.group(4) == null) return new long[]{x, y, z};
+        // (a NEMESIS package-version such as 1.0.99.10 is already dotted numbers: see below)
         long st = "alpha".equals(m.group(4)) ? 97 : "beta".equals(m.group(4)) ? 98 : 99, n = Long.parseLong(m.group(5));
         if (z > 0) return new long[]{x, y, z - 1, st, n};
         if (y > 0) return new long[]{x, y - 1, st, n};
@@ -75,11 +84,31 @@ final class SplitScreen {
         return true;
     }
 
-    /** The HMG-API version line of read()'s root check, or null when HMG-API isn't installed. */
+    /**
+     * HMG-API's version from read()'s root check, or null when HMG-API isn't installed. The installer's
+     * installed.txt "version" line first, else HMG-API's NEMESIS package-version; "" when installed but neither reads.
+     */
     static String hmgapiVersion(String list) {
         if (list == null) return null;
-        for (String line : list.split("\n")) if (line.startsWith(HMGAPI_VERSION)) return line.substring(HMGAPI_VERSION.length()).trim();
-        return null;
+        String installed = null, pkg = null;
+        boolean seen = false;
+        for (String raw : list.split("\n")) {
+            String line = raw.trim();
+            if (line.equals(HMGAPI_INSTALLED)) seen = true;
+            if (line.startsWith(HMGAPI_VERSION.trim()) && installed == null) {
+                String v = line.substring(HMGAPI_VERSION.trim().length()).trim();
+                if (!v.isEmpty()) installed = v;
+            }
+            if (line.startsWith(HMGAPI_PACKAGE.trim()) && pkg == null) {
+                String v = line.substring(HMGAPI_PACKAGE.trim().length()).trim();
+                if (!v.isEmpty()) pkg = v;
+            }
+        }
+        if (installed != null && hmgapiSupported(installed)) return installed;
+        if (pkg != null && hmgapiSupported(pkg)) return pkg;
+        if (installed != null) return installed;
+        if (pkg != null) return pkg;
+        return seen ? "" : null;
     }
 
     /** The root check in read() prints one token per line (`id|`, MOD_ONLY, HMGAPI_VERSION…); a failed call is UNKNOWN. */
@@ -136,8 +165,13 @@ final class SplitScreen {
                 String[] r = nemesis("root", "-c", "for i in " + ID + " " + NEMESIS_ONLY_ID
                         + "; do [ -d /data/nemesis/apps/$i ] && echo \"$i|\"; done; "
                         + "[ -d /data/hmgapi/mods/" + MOD + " ] && [ ! -d /data/nemesis/apps/" + ID + " ] && echo " + MOD_ONLY + "; "
-                        + "[ -x /system/bin/hmgapid ] && [ -f /data/hmgapi/uninstall.sh ] && "
-                        + "echo \"" + HMGAPI_VERSION + "$(sed -n 's/^version //p' /data/hmgapi/installed.txt 2>/dev/null | head -1)\"; true");
+                        // 1.1.0-beta.8: shell built-ins only. beta.6-7 used sed and head, which a Gen5W's Android 4.4
+                        // toolbox doesn't have, so the version came back empty even with HMG-API 1.1.0 (user's car).
+                        + "if [ -x /system/bin/hmgapid ] && [ -f /data/hmgapi/uninstall.sh ]; then echo " + HMGAPI_INSTALLED + "; "
+                        + "while read -r l || [ -n \"$l\" ]; do case \"$l\" in 'version '*) echo \"" + HMGAPI_VERSION + "${l#version }\";; esac; done"
+                        + " < /data/hmgapi/installed.txt 2>/dev/null; "
+                        + "while read -r l || [ -n \"$l\" ]; do case \"$l\" in package-version=*) echo \"" + HMGAPI_PACKAGE + "${l#package-version=}\";; esac; done"
+                        + " < /data/nemesis/apps/hmgapi/NEMESIS.data 2>/dev/null; fi; true");
                 final SplitScreen.State s = parse(Integer.parseInt(r[0]), r[1]);
                 final String v = hmgapiVersion(r[1]);
                 activity.runOnUiThread(new Runnable() { public void run() { callback.state(s, v); } });
