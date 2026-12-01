@@ -198,7 +198,7 @@ final class WallpaperMenu {
     }
 
     /** Opened once the installed state is read: installing or removing the package is the switch. */
-    void chooseSplitScreen(final SplitScreen.State state, final Dialog menu) {
+    void chooseSplitScreen(final SplitScreen.State state, String hmgapiVersion, final Dialog menu) {
         final Dialog dialog = newDialog("우측 분할 화면");
         LinearLayout panel = panel(dialog, "우측 분할 화면");
         final RadioGroup choices = new RadioGroup(context);
@@ -212,7 +212,12 @@ final class WallpaperMenu {
         choices.check(state == SplitScreen.State.HIDDEN ? hide.getId() : stock.getId());
         String note = state == SplitScreen.State.HMGAPI ? "HMG-API 앱에서 설치한 Split Screen Blocker가 있습니다. HMG-API 앱의 Mods에서 켜고 끄세요."
                 : state == SplitScreen.State.NEMESIS_ONLY ? "NEMESIS 전용판 Split Screen Blocker가 설치되어 있습니다. NEMESIS 매니저에서 먼저 제거하세요."
-                : state == SplitScreen.State.NO_HMGAPI ? "HMG-API가 설치되어 있어야 쓸 수 있습니다."
+                : state == SplitScreen.State.NO_HMGAPI ? "켤 수 없습니다. HMG-API가 설치되어 있지 않습니다. 분할 화면 숨기기는 HMG-API "
+                        + SplitScreen.HMGAPI_NAME + " 이상에서 동작하는 모드입니다. HMG-API " + SplitScreen.HMGAPI_NAME + "을 먼저 설치하세요."
+                : state == SplitScreen.State.OLD_HMGAPI ? "켤 수 없습니다. 설치된 HMG-API가 "
+                        + (hmgapiVersion == null || hmgapiVersion.isEmpty() ? "버전을 알 수 없는 판" : hmgapiVersion)
+                        + "입니다. 분할 화면 숨기기는 HMG-API " + SplitScreen.HMGAPI_NAME + " 이상에서만 확인했습니다. HMG-API를 "
+                        + SplitScreen.HMGAPI_NAME + "으로 업데이트하세요."
                 : state == SplitScreen.State.OLD_NEMESIS ? "NEMESIS " + SplitScreen.NEMESIS_MIN + " 이상에서만 쓸 수 있습니다. NEMESIS 매니저 Settings에서 Check for updates로 업데이트하세요."
                 : state == SplitScreen.State.UNKNOWN ? "NEMESIS 패키지 목록을 읽지 못했습니다."
                 : "HMG-API판을 NEMESIS로 설치·제거합니다. 바꾼 뒤 다시 시작해야 적용됩니다.";
@@ -232,7 +237,7 @@ final class WallpaperMenu {
                 if (usable && wanted != (state == SplitScreen.State.HIDDEN)) listener.applySplitScreen(wanted);
             }
         });
-        present(dialog, 460);
+        present(dialog, 560);   // beta.6: room for the HMG-API reason in three lines
     }
 
     private RadioButton clockOption(String label) {

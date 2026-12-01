@@ -3,7 +3,8 @@ mod/package.zip is DeFlight's signed release file, unchanged:
   https://github.com/DeFlight/gen5w-split-screen-blocker/releases/download/V1.3.0/gen5w-split-screen-blocker-v1.3.0.zip
   sha256 f32d21599e8d49bc35e45fdd704a488eb06992608d0fafb1b3dbb72dec2eed40
 The package around it is made by HMG-API v1.1.0's tools/mknemesismod.sh (Open-HMG/HMG-API 03e6f251), the same id the NEMESIS store uses,
-with one change: depends="usb-handler@>=1.17.1,hmgapi@>=1.0" (was "hmgapi@>=1.0") so NEMESIS 1.16 refuses it. Fixed 2026-01-01 timestamps.
-hmgapi.gen5w-split-screen-blocker-1.3.0.zip sha256 a251c6d5b590fce81f4379b619ca847294bebf73f700cfd9e6e41316886d4aa2
+with one change: depends="usb-handler@>=1.17.1,hmgapi@>=1.0.99.10" (was "hmgapi@>=1.0"): NEMESIS 1.16 refuses it, and it needs HMG-API 1.1.0
+(1.0.99.10 is HMG-API's NEMESIS package-version for 1.1.0-rc.10, the same code as 1.1.0). Fixed 2026-01-01 timestamps.
+hmgapi.gen5w-split-screen-blocker-1.3.0.zip sha256 25426f393f4c910e2d571e0368ff5418d15907cb6dcfae0a78b397663361a1a8
 Drive Home 1.1.0-beta.6 only hands this zip to NEMESIS's install queue when the launcher menu option is turned on (Claude, 2026-12-01).
 Before beta.6 this folder held the NEMESIS-only package (deflight.split-screen-blocker), which NEMESIS couldn't fit to a DL3 (porting failed).

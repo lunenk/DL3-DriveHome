@@ -102,7 +102,9 @@ final class DriveFace {
             }
             public void openSplitScreen(final android.app.Dialog menuDialog) {
                 SplitScreen.read(DriveFace.this.activity, new SplitScreen.Callback() {
-                    public void state(SplitScreen.State state) { DriveFace.this.menu.chooseSplitScreen(state, menuDialog); }
+                    public void state(SplitScreen.State state, String hmgapiVersion) {
+                        DriveFace.this.menu.chooseSplitScreen(state, hmgapiVersion, menuDialog);
+                    }
                 });
             }
             public void applySplitScreen(boolean hide) { SplitScreen.apply(DriveFace.this.activity, hide); }

@@ -4,7 +4,7 @@ Gen5W 내비게이션(NEMESIS)에서 쓰는 홈 화면 앱입니다. K5 DL3에 �
 
 > **주의.** 개인이 만든 비공식 앱입니다. 설치와 사용 중에 생기는 모든 문제는 설치한 사용자에게 책임이 있습니다.
 
-> **🧪 시험판 1.1.0-beta.6 (1.0.99.6)는 통합 패키지(DL3 Suite 1.1.0 시험판)용입니다.** 아직 통합 설치 USB에는 들어 있지 않고(Suite 1.1.0-beta.6에는 beta.3), 단독 USB로 설치합니다. ‘우측 분할 화면’은 DL3에서 설치되지 않던 NEMESIS 전용판 대신 HMG-API판을 설치합니다(HMG-API 필요). 실차 확인 전입니다. 이 저장소의 main 브랜치에는 시험판 소스가 들어 있습니다. 드라이브 홈만 쓰려면 [릴리스 페이지](https://github.com/lunenk/DL3-DriveHome/releases/latest)의 안정 버전 1.0.4를 설치하세요.
+> **🧪 시험판 1.1.0-beta.6 (1.0.99.6)는 통합 패키지(DL3 Suite 1.1.0 시험판)용입니다.** 아직 통합 설치 USB에는 들어 있지 않고(Suite 1.1.0-beta.6에는 beta.3), 단독 USB로 설치합니다. ‘우측 분할 화면’은 DL3에서 설치되지 않던 NEMESIS 전용판 대신 HMG-API판을 설치합니다(이 옵션만 HMG-API 1.1.0 이상 필요). 실차 확인 전입니다. 이 저장소의 main 브랜치에는 시험판 소스가 들어 있습니다. 드라이브 홈만 쓰려면 [릴리스 페이지](https://github.com/lunenk/DL3-DriveHome/releases/latest)의 안정 버전 1.0.4를 설치하세요.
 
 ## 설치 방법
 
@@ -44,7 +44,7 @@ NEMESIS가 필요합니다(1.17.1과 1.17.2에서 호환성 검증됨). 1.0.3부
 - **배경화면**: 네 장 중 하나를 고르고 ‘적용’을 누릅니다.
 - **Wi-Fi 표시**: 안테나 아이콘이 어느 Wi-Fi를 보여 줄지 고릅니다. 무선랜카드(AX900mini)를 꽂아 쓰면 **동글 AP**, 차량 내장 Wi-Fi를 쓰면 **순정 AP**를 고르고 ‘적용’을 누릅니다. 고르기 전에는 내장 Wi-Fi 칩이 보이면 순정 AP, 아니면 동글 AP로 표시합니다.
 - **시동 안전 안내** (1.1.0-beta.3 시험판): 시동을 걸 때마다 나오는 순정 안전 안내 화면(‘동의함’)을 자동으로 닫을지 고릅니다. 기본은 **직접 ‘동의함’ 누르기**(순정 그대로)입니다. **자동으로 닫기**를 고르면 부팅, 화면 켜짐, QuickBoot 대기에서 깨어날 때마다 NEMESIS 스토어 패키지 `local.hkmc.factory82`(Auto-dismissal of safety popup on vehicle startup)와 같은 방법으로 닫습니다. 안내 화면이 잠깐 보였다가 닫힐 수 있습니다. 그 패키지가 이미 설치되어 있으면 드라이브 홈은 같은 동작을 두 번 하지 않도록 패키지에 맡깁니다. 실차 미확인입니다.
-- **우측 분할 화면** (1.1.0-beta.4 시험판): 오른쪽 분할 화면과 오른쪽 끝의 슬라이드 탭, 분할 화면 팝업(CarPlay·Android Auto 위 포함)을 숨길지 고릅니다. **분할 화면·탭·팝업 숨기기**를 고르고 ‘적용’을 누르면 NEMESIS가 DeFlight의 [Gen5W Split Screen Blocker](https://github.com/DeFlight/gen5w-split-screen-blocker) HMG-API판(NEMESIS 스토어와 같은 `hmgapi.gen5w-split-screen-blocker`, HMG-API 필요)을 설치하고, 끝나면 다시 시작하라고 안내합니다. **순정대로 표시**로 돌리면 그 패키지를 제거하고 역시 다시 시작한 뒤 돌아옵니다. HMG-API 앱에서 직접 설치했다면 HMG-API 앱의 Mods에서 켜고 끄고, NEMESIS 전용판이 있으면 그쪽을 먼저 제거하세요(beta.6부터. beta.4·5는 NEMESIS 전용판을 설치했는데 DL3에서는 `porting failed`로 설치되지 않았습니다). NEMESIS 1.17.1 이상에서만 고를 수 있습니다(1.16 등에서는 메뉴에서 막고 업데이트를 안내, beta.5부터). 실차 미확인입니다.
+- **우측 분할 화면** (1.1.0-beta.4 시험판): 오른쪽 분할 화면과 오른쪽 끝의 슬라이드 탭, 분할 화면 팝업(CarPlay·Android Auto 위 포함)을 숨길지 고릅니다. **분할 화면·탭·팝업 숨기기**를 고르고 ‘적용’을 누르면 NEMESIS가 DeFlight의 [Gen5W Split Screen Blocker](https://github.com/DeFlight/gen5w-split-screen-blocker) HMG-API판(NEMESIS 스토어와 같은 `hmgapi.gen5w-split-screen-blocker`)을 설치하고, 끝나면 다시 시작하라고 안내합니다. **순정대로 표시**로 돌리면 그 패키지를 제거하고 역시 다시 시작한 뒤 돌아옵니다. 드라이브 홈 설치에는 HMG-API가 필요 없지만, 이 옵션을 켜려면 HMG-API 1.1.0 이상이 있어야 합니다. 없거나 낮으면 메뉴가 이유와 함께 켤 수 없다고 안내합니다. HMG-API 앱에서 직접 설치했다면 HMG-API 앱의 Mods에서 켜고 끄고, NEMESIS 전용판이 있으면 그쪽을 먼저 제거하세요(beta.6부터. beta.4·5는 NEMESIS 전용판을 설치했는데 DL3에서는 `porting failed`로 설치되지 않았습니다). NEMESIS 1.17.1 이상에서만 고를 수 있습니다(1.16 등에서는 메뉴에서 막고 업데이트를 안내, beta.5부터). 실차 미확인입니다.
 - **기본 홈 다시 선택**: 홈 버튼을 눌렀을 때 열 앱을 다시 고르는 창을 띄웁니다. 아래 ‘순정 홈을 항상으로 고른 경우’를 보세요.
 
 선택한 설정은 다시 켜도 유지됩니다.
@@ -93,7 +93,7 @@ NEMESIS가 필요합니다(1.17.1과 1.17.2에서 호환성 검증됨). 1.0.3부
 
 | 버전 | 내용 |
 | --- | --- |
-| 1.0.99.6 (1.1.0-beta.6, 시험판) | ‘우측 분할 화면’이 NEMESIS 전용판(DL3에서 `RightScreenHome: porting failed`, rc=26으로 설치 안 됨) 대신 HMG-API판을 설치. 원작자 서명 모드 zip을 그대로 HMG-API 1.1.0의 mknemesismod.sh로 묶고 depends에 `usb-handler@>=1.17.1` 추가. HMG-API 앱에서 설치한 경우·HMG-API가 없는 경우 안내. 실차 미확인 |
+| 1.0.99.6 (1.1.0-beta.6, 시험판) | ‘우측 분할 화면’이 NEMESIS 전용판(DL3에서 `RightScreenHome: porting failed`, rc=26으로 설치 안 됨) 대신 HMG-API판을 설치. 원작자 서명 모드 zip을 그대로 HMG-API 1.1.0의 mknemesismod.sh로 묶고 depends에 NEMESIS 1.17.1·HMG-API 1.1.0 이상 조건. 옵션을 켤 때 HMG-API 1.1.0 설치 여부를 확인해 없으면 이유와 함께 안내(드라이브 홈 설치 자체는 HMG-API 없이 가능). HMG-API 앱에서 설치한 경우도 안내. 실차 미확인 |
 | 1.0.99.5 (1.1.0-beta.5, 시험판) | 드라이브 홈 패키지가 NEMESIS 1.17.1 이상을 요구(depends). ‘우측 분할 화면’: NEMESIS 버전을 먼저 읽어 1.17.1 미만(또는 읽지 못함)이면 고를 수 없게 하고 업데이트를 안내. 적용 직전에도 다시 확인. 실차 미확인 |
 | 1.0.99.4 (1.1.0-beta.4, 시험판) | 런처 메뉴에 ‘우측 분할 화면’ 추가 (DeFlight Split Screen Blocker NEMESIS 전용판을 설치·제거, HMG-API 불필요). 메뉴가 6줄이 되어 크기 조정. 실차 미확인 |
 | 1.0.99.3 (1.1.0-beta.3, 시험판) | 런처 메뉴에 ‘시동 안전 안내’ 추가 (순정 안전 안내 화면 자동 닫기, 기본 끔). 실차 미확인 |
