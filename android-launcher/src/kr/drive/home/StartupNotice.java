@@ -72,15 +72,19 @@ final class StartupNotice {
         return "unverified";
     }
 
-    /** Root shell for one start: leave it to the package if installed, wait for the service and boot, then call 82. */
-    static String command(boolean retry) {
-        if (retry) return "service call com.hkmc.factory 82";
-        return "[ -d " + PACKAGE_DIR + " ] && { echo 'skip package'; exit 0; }; "
-                + "n=0; until case \"$(service check com.hkmc.factory)\" in *': found'*) true;; *) false;; esac; do "
-                + "n=$((n+1)); [ $n -ge 120 ] && { echo 'no service'; exit 0; }; sleep 1; done; "
-                + "n=0; while [ \"$(getprop sys.boot_completed)\" != 1 ] && [ $n -lt 60 ]; do n=$((n+1)); sleep 1; done; "
-                + "sleep 2; service call com.hkmc.factory 82";
+    /**
+     * Root shell for one call: leave it to the package if installed, else call 82.
+     * 1.1.0-beta.7 (user, 2026-12-01: "잠깐 동의함이 뜨는데"): the waits moved out of this shell into dismiss(),
+     * which polls every 200 ms instead of every second and drops the 2 s grace before the first call.
+     */
+    static String command() {
+        return "[ -d " + PACKAGE_DIR + " ] && { echo 'skip package'; exit 0; }; service call com.hkmc.factory 82";
     }
+
+    /** Polling step and the waits of factory82's script: the service up to 120 s, boot up to 60 s, a retry's boot up to 30 s. */
+    static final long POLL_MS = 200L, SERVICE_WAIT_MS = 120000L, BOOT_WAIT_MS = 60000L, RETRY_BOOT_WAIT_MS = 30000L;
+    /** The second call: at the old timing (2 s after the first), so a too-early first call costs nothing. */
+    static final long BACKUP_MS = 2000L;
 
     private static String root(String command) {
         try {
@@ -106,16 +110,38 @@ final class StartupNotice {
         }
     }
 
-    /** One dismissal; a pre-boot-completed exception is retried once after boot, as the package does. */
-    private static void dismiss() {
-        String reply = root(command(false));
-        if ("boot-incomplete".equals(outcome(reply))) {
-            for (int i = 0; i < 30 && !bootCompleted(); i++) SystemClock.sleep(1000);
-            if (bootCompleted()) {
-                SystemClock.sleep(1000);
-                root(command(true));
-            }
+    private static boolean factoryRegistered() {
+        try {
+            return Class.forName("android.os.ServiceManager").getMethod("checkService", String.class)
+                    .invoke(null, "com.hkmc.factory") != null;
+        } catch (Exception | LinkageError e) {
+            return true;   // can't tell from the app: the call's own reply says
         }
+    }
+
+    /** Waits up to maxMs, checking every POLL_MS; true when ready. */
+    private static boolean await(long maxMs, boolean service) {
+        for (long waited = 0; ; waited += POLL_MS) {
+            if (service ? factoryRegistered() : bootCompleted()) return true;
+            if (waited >= maxMs) return false;
+            SystemClock.sleep(POLL_MS);
+        }
+    }
+
+    /**
+     * One start. The factory service throws "Cannot broadcast before boot completed" before Android's boot
+     * completes, so the earliest useful call is right at sys.boot_completed=1: wait for the service and the
+     * boot (200 ms steps), call at once, retry at once after a pre-boot reply, then call once more 2 s later,
+     * which is when beta.3-6 made their only call (factory82's grace), in case the screen wasn't up yet.
+     */
+    private static void dismiss() {
+        if (!await(SERVICE_WAIT_MS, true)) return;
+        await(BOOT_WAIT_MS, false);
+        String result = outcome(root(command()));
+        if ("package".equals(result) || "no-service".equals(result)) return;
+        if ("boot-incomplete".equals(result) && await(RETRY_BOOT_WAIT_MS, false)) root(command());
+        SystemClock.sleep(BACKUP_MS);
+        root(command());
     }
 
     private static String bootId() {

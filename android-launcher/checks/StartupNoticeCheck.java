@@ -24,12 +24,14 @@ public final class StartupNoticeCheck {
         expect(!StartupNotice.resumed(1000, 1000 + StartupNotice.RESUME_GAP_MS - 1), "short sleep");
         expect(StartupNotice.resumed(1000, 1000 + StartupNotice.RESUME_GAP_MS), "QuickBoot sleep");
 
-        String first = StartupNotice.command(false);
-        expect(first.startsWith("[ -d " + StartupNotice.PACKAGE_DIR + " ]"), "package checked first");
-        expect(first.indexOf("service check com.hkmc.factory") < first.indexOf("sys.boot_completed")
-                && first.indexOf("sys.boot_completed") < first.indexOf("service call com.hkmc.factory 82"), "wait order");
-        expect(first.indexOf("service call") == first.lastIndexOf("service call"), "one call per start");
-        expect(StartupNotice.command(true).equals("service call com.hkmc.factory 82"), "retry is the call alone");
+        // 1.1.0-beta.7: the waits are in Java (200 ms steps); the shell only leaves it to the package or calls
+        String call = StartupNotice.command();
+        expect(call.startsWith("[ -d " + StartupNotice.PACKAGE_DIR + " ]"), "package checked first");
+        expect(call.endsWith("service call com.hkmc.factory 82"), "then the call");
+        expect(call.indexOf("service call") == call.lastIndexOf("service call"), "one call per shell");
+        expect(!call.contains("sleep"), "no wait in the shell");
+        expect(StartupNotice.POLL_MS <= 200, "checks at least five times a second");
+        expect(StartupNotice.BACKUP_MS == 2000, "second call at the old timing");
         System.out.println(cases + " safety notice cases passed");
     }
 }
