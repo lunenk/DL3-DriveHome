@@ -26,6 +26,7 @@ final class WallpaperMenu {
         void applyClock(boolean use24Hour);
         void chooseHome();
         void applyApSource(boolean stock);
+        void applySafetyNotice(boolean on);
     }
 
     private static final int PANEL = 0xff18222e;
@@ -48,10 +49,11 @@ final class WallpaperMenu {
         this.listener = listener;
         Point size = new Point();
         context.getWindowManager().getDefaultDisplay().getRealSize(size);
-        this.scale = Math.min(Math.max(0.85f, scale), Math.min(size.x / 730f, size.y / 418f));
+        // 1.1.0-beta.3: the menu grew a fifth row (459 px at scale 1), so it still fits a 456 px high screen.
+        this.scale = Math.min(Math.max(0.85f, scale), Math.min(size.x / 730f, size.y / 482f));
     }
 
-    void show(final Wallpaper selected, final boolean use24Hour, final boolean stockAp) {
+    void show(final Wallpaper selected, final boolean use24Hour, final boolean stockAp, final boolean safetyAuto) {
         final Dialog dialog = newDialog("런처 메뉴");
         LinearLayout panel = panel(dialog, "런처 메뉴");
         TextView wallpapers = button("배경화면", false);
@@ -81,6 +83,16 @@ final class WallpaperMenu {
         panel.addView(wifi, wifiRow);
         wifi.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View view) { chooseApSource(stockAp, dialog); }
+        });
+        // 1.1.0-beta.3 (Claude, 2026-12-01): close the stock safety screen ("동의함") at each start, like factory82.
+        TextView safety = button("시동 안전 안내", false);
+        safety.setGravity(Gravity.CENTER_VERTICAL | Gravity.LEFT);
+        safety.setPadding(px(18), 0, px(18), 0);
+        LinearLayout.LayoutParams safetyRow = new LinearLayout.LayoutParams(MATCH, px(56));
+        safetyRow.topMargin = px(8);
+        panel.addView(safety, safetyRow);
+        safety.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View view) { chooseSafetyNotice(safetyAuto, dialog); }
         });
         // 1.0.4 (Claude, 2026-11-28): ask again which app the home button opens.
         TextView home = button("기본 홈 다시 선택", false);
@@ -145,6 +157,28 @@ final class WallpaperMenu {
                 dialog.dismiss();
                 menu.dismiss();
                 listener.applyApSource(stock.isChecked());
+            }
+        });
+        present(dialog, 412);
+    }
+
+    private void chooseSafetyNotice(boolean on, final Dialog menu) {
+        final Dialog dialog = newDialog("시동 안전 안내");
+        LinearLayout panel = panel(dialog, "시동 안전 안내");
+        final RadioGroup choices = new RadioGroup(context);
+        panel.addView(choices, new LinearLayout.LayoutParams(MATCH, WRAP));
+        RadioButton manual = clockOption("직접 ‘동의함’ 누르기 (순정)");
+        final RadioButton auto = clockOption("자동으로 닫기");
+        choices.addView(manual, new RadioGroup.LayoutParams(MATCH, px(54)));
+        RadioGroup.LayoutParams row = new RadioGroup.LayoutParams(MATCH, px(54));
+        row.topMargin = px(8);
+        choices.addView(auto, row);
+        choices.check(on ? auto.getId() : manual.getId());
+        actions(panel, dialog, new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                dialog.dismiss();
+                menu.dismiss();
+                listener.applySafetyNotice(auto.isChecked());
             }
         });
         present(dialog, 412);
