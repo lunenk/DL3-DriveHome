@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="kr.drive.home" android:versionName="1.0.99.8" android:versionCode="23">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="kr.drive.home" android:versionName="1.1.0" android:versionCode="29">
   <uses-sdk android:minSdkVersion="19" android:targetSdkVersion="19"/>
   <uses-permission android:name="android.permission.BLUETOOTH"/>
   <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>

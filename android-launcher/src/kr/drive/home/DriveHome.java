@@ -88,7 +88,7 @@ public final class DriveHome extends Activity {
         Calendar now = Calendar.getInstance(); Date d = now.getTime();
         int hour = now.get(Calendar.HOUR_OF_DAY);
         boolean use24Hour = ClockFormat.is24Hour(this);
-        face.clock(Briefing.greeting(hour),profile.current(),
+        face.clock(Briefing.greeting(hour, now.get(Calendar.DAY_OF_YEAR)),profile.current(),
                 ClockFormat.time(hour,now.get(Calendar.MINUTE),use24Hour),ClockFormat.period(hour,use24Hour),
                 new SimpleDateFormat("M월 d일 EEEE",Locale.KOREA).format(d));
     }

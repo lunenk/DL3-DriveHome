@@ -34,11 +34,17 @@
     deviceNames: { carplay: 'iPhone 16 Pro', android: 'Galaxy S24', bluetooth: 'Galaxy S24' },
   };
 
-  function greeting(hour) {
-    if (hour < 5 || hour >= 22) return ['night', '편안한 밤 되세요'];
-    if (hour < 12) return ['morning', '좋은 아침입니다'];
-    if (hour < 18) return ['afternoon', '좋은 오후입니다'];
-    return ['evening', '좋은 저녁입니다'];
+  const greetings = [
+    ['night', '편안한 밤 되세요', '반가워요, 깊은 밤이네요', '편안한 밤길 되세요', '오늘도 수고하셨어요'],
+    ['morning', '좋은 아침입니다', '기분 좋은 출발 되세요', '반가워요, 좋은 아침이에요', '가뿐하게 하루를 열어요'],
+    ['afternoon', '좋은 오후입니다', '오늘도 반가워요', '기분 좋은 드라이브 되세요', '여유로운 오후 보내세요'],
+    ['evening', '좋은 저녁입니다', '편안한 저녁 드라이브 되세요', '오늘 하루 어땠나요?', '여유로운 저녁 보내세요'],
+  ];
+  function greeting(now) {
+    const hour = now.getHours();
+    const row = greetings[hour < 5 || hour >= 22 ? 0 : hour < 12 ? 1 : hour < 18 ? 2 : 3];
+    const dayIndex = (Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(now.getFullYear(), 0, 1)) / 86400000;
+    return [row[0], row[1 + dayIndex % (row.length - 1)]];
   }
 
   function weatherMessage(weather, temperature) {
@@ -62,7 +68,7 @@
       now.setHours(hours, minutes, 0, 0);
     }
     const hours = now.getHours();
-    const [daypart, message] = greeting(hours);
+    const [daypart, message] = greeting(now);
     const displayHours = document.body.dataset.clockFormat === '24' ? hours : hours % 12 || 12;
     setText('clock', String(displayHours).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0'));
     setText('period', hours < 12 ? '오전' : '오후');
