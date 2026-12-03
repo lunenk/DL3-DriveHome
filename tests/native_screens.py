@@ -1,6 +1,7 @@
 """Capture the committed APK's real API19 views on an emulator, without OEM services."""
 from pathlib import Path
 import re
+import json
 import subprocess
 import sys
 import time
@@ -57,7 +58,38 @@ try:
         find('배경화면 변경')
         adb('shell', 'input', 'keyevent', '4')
         find('폰 프로젝션')
-    print('PASS: native APK startup, clock hold, wallpaper folders and back navigation at two resolutions. OEM connections not tested.')
+    # Exercise a real vehicle wallpaper and persistence, after the empty/default states above.
+    adb('shell', 'wm', 'size', '1280x456')
+    adb('shell', 'am', 'force-stop', 'kr.drive.home')
+    adb('shell', 'am', 'start', '-n', 'kr.drive.home/.DriveHome')
+    find('폰 프로젝션')
+    adb('shell', 'input', 'swipe', '170', '120', '170', '120', '900')
+    tap('배경화면 변경')
+    catalog = json.loads(Path('android-launcher/assets/wallpapers.json').read_text(encoding='utf-8'))
+    if catalog['showBrands']:
+        tap('기아'); capture('vehicle-01-manufacturer')
+        for _ in range(12):
+            visible = nodes()
+            if any(n.get('text') == 'K5 · 2023' or n.get('content-desc') == 'K5 · 2023' for n in visible):
+                break
+            grid = next(n for n in visible if n.get('class') == 'android.widget.GridView')
+            x1, y1, x2, y2 = map(int, re.findall(r'\d+', grid.get('bounds')))
+            adb('shell', 'input', 'swipe', str((x1+x2)//2), str(y2-12), str((x1+x2)//2), str(y1+12), '400')
+        tap('K5 · 2023')
+    else:
+        tap('내 차량')
+    tap('HEV 시그니처 블랙 핏'); capture('vehicle-02-scenes')
+    tap('C · 앰버 갤러리'); tap('적용'); find('폰 프로젝션')
+    capture('vehicle-03-applied-home')
+    prefs = adb('shell', 'cat', '/data/data/kr.drive.home/shared_prefs/home_ui.xml')
+    assert '<string name="wallpaper">dl3_2023_hev_c</string>' in prefs
+    adb('shell', 'am', 'force-stop', 'kr.drive.home')
+    adb('shell', 'am', 'start', '-n', 'kr.drive.home/.DriveHome')
+    find('폰 프로젝션'); capture('vehicle-04-restarted-home')
+    adb('shell', 'input', 'swipe', '170', '120', '170', '120', '900')
+    tap('배경화면 변경'); capture('vehicle-05-selected-default-cover')
+    tap('× 닫기'); find('폰 프로젝션')
+    print('PASS: native APK startup, clock hold, folders/back at two logical resolutions, vehicle scene selection, persisted restart and close. OEM connections not tested.')
 finally:
     (out / 'logcat.txt').write_text(adb('logcat', '-d'), encoding='utf-8')
     adb('shell', 'wm', 'size', 'reset'); adb('shell', 'wm', 'density', 'reset')
