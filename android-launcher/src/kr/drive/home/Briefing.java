@@ -3,11 +3,17 @@ package kr.drive.home;
 import java.util.Locale;
 
 final class Briefing {
-    static String greeting(int hour) {
-        if (hour < 5 || hour >= 22) return "편안한 밤 되세요";
-        if (hour < 12) return "좋은 아침입니다";
-        if (hour < 18) return "좋은 오후입니다";
-        return "좋은 저녁입니다";
+    private static final String[][] GREETINGS = {
+        {"편안한 밤 되세요", "반가워요, 깊은 밤이네요", "편안한 밤길 되세요", "오늘도 수고하셨어요"},
+        {"좋은 아침입니다", "기분 좋은 출발 되세요", "반가워요, 좋은 아침이에요", "가뿐하게 하루를 열어요"},
+        {"좋은 오후입니다", "오늘도 반가워요", "기분 좋은 드라이브 되세요", "여유로운 오후 보내세요"},
+        {"좋은 저녁입니다", "편안한 저녁 드라이브 되세요", "오늘 하루 어땠나요?", "여유로운 저녁 보내세요"}
+    };
+
+    static String greeting(int hour, int dayOfYear) {
+        int period = hour < 5 || hour >= 22 ? 0 : hour < 12 ? 1 : hour < 18 ? 2 : 3;
+        String[] choices = GREETINGS[period];
+        return choices[(dayOfYear - 1) % choices.length];
     }
 
     private enum Sky {

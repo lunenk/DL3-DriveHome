@@ -87,9 +87,24 @@ final class CarServices {
 
     void startPhone(boolean useAndroidAuto) throws Exception {
         if (useAndroidAuto) {
-            Object mm = modeManager();
-            if (!Boolean.TRUE.equals(mm.getClass().getMethod("changeMode", Integer.class).invoke(mm, Integer.valueOf(0x74))))
-                throw new IllegalStateException();
+            try {
+                Object mm = modeManager();
+                Object result = mm.getClass().getMethod("launchMode", int.class, boolean.class)
+                        .invoke(mm, 0x74, true);
+                if (!Boolean.FALSE.equals(result)) return; // The stock launchMode returns void.
+            } catch (Exception unavailable) {
+                // Try the alternate mode-manager entry point.
+            }
+            try {
+                Object mm = modeManager();
+                if (Boolean.TRUE.equals(mm.getClass().getMethod("changeMode", Integer.class)
+                        .invoke(mm, Integer.valueOf(0x74)))) return;
+            } catch (Exception unavailable) {
+                // The stock shortcut service can also handle the request directly.
+            }
+            Intent shortcut = new Intent("com.hkmc.intent.action.GPM_SHORTCUT")
+                    .setPackage(PhoneState.ANDROID).putExtra("com.hkmc.mode.EXTRA_SHORTCUT_REASON", 3);
+            if (context.startService(shortcut) == null) throw new IllegalStateException();
             return;
         }
         String target = carplay || PhoneState.CARPLAY.equals(activePackage) ? "com.daudio.app.dipo/.ui.DipoActivity" :

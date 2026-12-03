@@ -69,6 +69,7 @@ final class DriveFace {
 
         // The wallpaper follows the measured content window. Keep interaction geometry at its design aspect.
         canvas = new FrameLayout(activity);
+        canvas.setClipChildren(false);
         root.addView(canvas,new FrameLayout.LayoutParams(px(1280),px(456),Gravity.CENTER));
         activity.setContentView(root);
         ImageView scene = image("home_chrome");
@@ -329,13 +330,13 @@ final class DriveFace {
     }
     private void style(TextView v, FaceLayout.Box b, Typeface font) {
         v.setTypeface(font); v.setIncludeFontPadding(false); v.setGravity(Gravity.CENTER_VERTICAL);
-        v.setTextColor(b.color); v.setTextSize(TypedValue.COMPLEX_UNIT_PX,b.fontSize*scale);
+        v.setTextColor(Color.WHITE); v.setTextSize(TypedValue.COMPLEX_UNIT_PX,b.fontSize*scale);
         // KitKat's TextView predates setLetterSpacing. Scale to the exported tracking.
         v.setTextScaleX(1+b.spacing/b.fontSize);
     }
     private TextView label(String key,String text) {
         FaceLayout.Box b = box(key);
-        TextView t = new TextView(activity); t.setText(text); t.setSingleLine(true);
+        TextView t = new OutlinedLabel(); t.setText(text); t.setSingleLine(true);
         t.setEllipsize(TextUtils.TruncateAt.END); style(t,b,b.weight >= 600 ? semibold : korean);
         // Static action labels occupy the web-measured slot before its chevron.
         // KitKat rounds glyph advances differently from the desktop renderer.
@@ -402,6 +403,29 @@ final class DriveFace {
         }
     }
 
+    private final class OutlinedLabel extends TextView {
+        OutlinedLabel() { super(activity); }
+        @Override protected void onDraw(Canvas c) {
+            Layout layout = getLayout();
+            if (layout != null) {
+                Paint p = getPaint();
+                int color = p.getColor();
+                Paint.Style style = p.getStyle();
+                float width = p.getStrokeWidth();
+                int save = c.save();
+                try {
+                    p.setColor(Color.BLACK); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2f*scale);
+                    c.translate(getCompoundPaddingLeft(),getBaseline()-layout.getLineBaseline(0));
+                    layout.draw(c);
+                } finally {
+                    p.setColor(color); p.setStyle(style); p.setStrokeWidth(width);
+                    c.restoreToCount(save);
+                }
+            }
+            super.onDraw(c);
+        }
+    }
+
     /** KitKat has no tabular-nums font feature setting; keep the four digit cells at equal advances. */
     private final class DigitClock extends TextView {
         DigitClock() { super(activity); }
@@ -412,10 +436,14 @@ final class DriveFace {
             float colon = p.measureText(":");
             float digit = (getWidth()-colon)/4f;
             float baseline = (getHeight()-p.ascent()-p.descent())/2f;
+            float strokeWidth = p.getStrokeWidth();
             float x = 0;
             for (int i=0;i<s.length();i++) {
                 float advance = i == 2 ? colon : digit;
                 float centered = (advance-p.measureText(s,i,i+1))/2;
+                p.setColor(Color.BLACK); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2f*scale);
+                c.drawText(s,i,i+1,x+centered,baseline,p);
+                p.setColor(getCurrentTextColor()); p.setStyle(Paint.Style.FILL); p.setStrokeWidth(strokeWidth);
                 c.drawText(s,i,i+1,x+centered,baseline,p);
                 x += advance;
             }

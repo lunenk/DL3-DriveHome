@@ -16,11 +16,12 @@ fi
 "$BUILD_TOOLS/aapt" package -f -M AndroidManifest.xml -S res -A assets -I "$PLATFORM_JAR" -F "$dir/resources.apk"
 (cd "$dir/dex" && zip -q "$dir/resources.apk" classes.dex)
 "$BUILD_TOOLS/zipalign" -f 4 "$dir/resources.apk" "$dir/aligned.apk"
-key="${DEBUG_KEYSTORE:-${XDG_CACHE_HOME:-$HOME/.cache}/drive-home/debug.keystore}"
-if [ ! -f "$key" ]; then
-    mkdir -p "$(dirname "$key")"
-    keytool -genkeypair -keystore "$key" -storepass android -keypass android -alias androiddebugkey -dname "CN=Drive Home Debug" -keyalg RSA -keysize 2048 -validity 3650
+if [ "${BUILD_UNSIGNED:-0}" = 1 ]; then
+    cp "$dir/aligned.apk" out/DriveHome-ci-unsigned.apk
+    exit 0
 fi
+key="${DEBUG_KEYSTORE:?Set DEBUG_KEYSTORE to the existing Drive Home release keystore}"
+[ -f "$key" ] || { echo "Existing signing key is required" >&2; exit 1; }
 "$BUILD_TOOLS/apksigner" sign --ks "$key" --ks-key-alias androiddebugkey --ks-pass pass:android --v4-signing-enabled false --out out/DriveHome-debug.apk "$dir/aligned.apk"
 "$BUILD_TOOLS/apksigner" verify --verbose --min-sdk-version 19 out/DriveHome-debug.apk
 "$BUILD_TOOLS/aapt" dump badging out/DriveHome-debug.apk

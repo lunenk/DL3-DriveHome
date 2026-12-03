@@ -1,0 +1,111 @@
+{
+  "showBrands": false,
+  "defaults": {
+    "id": "defaults",
+    "title": "기본 배경화면",
+    "children": [
+      {
+        "id": "horizon",
+        "title": "블루 호라이즌",
+        "image": "horizon"
+      },
+      {
+        "id": "bronze-silk",
+        "title": "브론즈 실크",
+        "image": "bronze-silk"
+      },
+      {
+        "id": "moonlit-ridge",
+        "title": "달빛 산맥",
+        "image": "moonlit-ridge"
+      },
+      {
+        "id": "forest-glass",
+        "title": "포레스트 글라스",
+        "image": "forest-glass"
+      }
+    ]
+  },
+  "brands": [
+    {
+      "id": "kia",
+      "title": "기아",
+      "image": "",
+      "children": [
+        {
+          "id": "k5_dl3",
+          "title": "K5 · 2023",
+          "image": "dl3_2023_hev_a",
+          "children": [
+            {
+              "id": "dl3_2023_hev",
+              "title": "HEV 시그니처 블랙 핏",
+              "image": "dl3_2023_hev_a",
+              "children": [
+                {
+                  "id": "dl3_2023_hev_a",
+                  "title": "A · 미드나이트",
+                  "image": "dl3_2023_hev_a"
+                },
+                {
+                  "id": "dl3_2023_hev_b",
+                  "title": "B · 서해 블루아워",
+                  "image": "dl3_2023_hev_b"
+                },
+                {
+                  "id": "dl3_2023_hev_c",
+                  "title": "C · 앰버 갤러리",
+                  "image": "dl3_2023_hev_c"
+                }
+              ]
+            },
+            {
+              "id": "dl3_2023_gas",
+              "title": "2.0 시그니처 블랙 핏",
+              "image": "dl3_2023_gas_a",
+              "children": [
+                {
+                  "id": "dl3_2023_gas_a",
+                  "title": "A · 미드나이트",
+                  "image": "dl3_2023_gas_a"
+                },
+                {
+                  "id": "dl3_2023_gas_b",
+                  "title": "B · 서해 블루아워",
+                  "image": "dl3_2023_gas_b"
+                },
+                {
+                  "id": "dl3_2023_gas_c",
+                  "title": "C · 앰버 갤러리",
+                  "image": "dl3_2023_gas_c"
+                }
+              ]
+            },
+            {
+              "id": "dl3_2023_turbo",
+              "title": "1.6T 시그니처 블랙 핏",
+              "image": "dl3_2023_turbo_a",
+              "children": [
+                {
+                  "id": "dl3_2023_turbo_a",
+                  "title": "A · 미드나이트",
+                  "image": "dl3_2023_turbo_a"
+                },
+                {
+                  "id": "dl3_2023_turbo_b",
+                  "title": "B · 서해 블루아워",
+                  "image": "dl3_2023_turbo_b"
+                },
+                {
+                  "id": "dl3_2023_turbo_c",
+                  "title": "C · 앰버 갤러리",
+                  "image": "dl3_2023_turbo_c"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

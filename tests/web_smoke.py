@@ -14,13 +14,22 @@ url = f'http://127.0.0.1:{server.server_port}/index.html'
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH', '/usr/bin/chromium'), args=['--no-sandbox'], headless=True)
     page = b.new_page(viewport={'width': 1280, 'height': 480}, timezone_id='Asia/Seoul')
+    # January 1 anchors the first greeting in each time-of-day rotation.
+    page.clock.set_fixed_time('2026-01-01T09:41:00+09:00')
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.goto(url + '?preview=morning')
     page.evaluate('document.fonts.ready')
 
     def text_of(id):
-        return page.locator('#' + id).text_content()
+        element = page.locator('#' + id)
+        if id in ('greeting', 'clock', 'period', 'temperature', 'weather-label', 'narration'):
+            assert element.evaluate("""e => {
+                const s = getComputedStyle(e);
+                return s.color === 'rgb(255, 255, 255)' && s.webkitTextStrokeColor === 'rgb(0, 0, 0)'
+                    && s.webkitTextStrokeWidth === '2px' && s.paintOrder === 'stroke';
+            }"""), id
+        return element.text_content()
 
     clock_trigger = page.locator('#clock-menu-trigger')
     dialog = page.locator('#launcher-dialog')

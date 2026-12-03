@@ -4,15 +4,15 @@ Gen5W 내비게이션(NEMESIS)에서 쓰는 홈 화면 앱입니다. K5 DL3에 �
 
 > **주의.** 개인이 만든 비공식 앱입니다. 설치와 사용 중에 생기는 모든 문제는 설치한 사용자에게 책임이 있습니다.
 
-> **🧪 시험판 1.1.0-beta.8 (1.0.99.8)는 통합 패키지(DL3 Suite 1.1.0 시험판)용입니다.** 아직 통합 설치 USB에는 들어 있지 않고(Suite 1.1.0-beta.6에는 beta.3), 단독 USB로 설치합니다. ‘우측 분할 화면’은 DL3에서 설치되지 않던 NEMESIS 전용판 대신 HMG-API판을 설치합니다(이 옵션만 HMG-API 1.1.0 이상 필요). 실차 확인 전입니다. 이 저장소의 main 브랜치에는 시험판 소스가 들어 있습니다. 드라이브 홈만 쓰려면 [릴리스 페이지](https://github.com/lunenk/DL3-DriveHome/releases/latest)의 안정 버전 1.0.4를 설치하세요.
+> **1.1.0**: Android Auto 화면 호출, 2023 DL3 배경화면 9장, 시간대별 인사말, 흰색 글자와 검은색 윤곽선을 반영했습니다. [변경 사항과 검증 범위](releases/1.1.0/RELEASE-NOTES.md)를 확인하세요. 차량 연결과 후진 복귀는 이번 수정본으로 실차 검증하지 못했습니다.
 
 ## 설치 방법
 
-**K5 DL3에서 통합 설치를 쓰는 경우.** [DL3-Suite](https://github.com/lunenk/DL3-Suite)의 통합 설치 USB에도 드라이브 홈이 들어 있습니다(통합 설치 1.0.1에는 1.0.2). 그 안내를 따르면 함께 설치됩니다.
+**K5 DL3에서 통합 설치를 쓰는 경우.** [DL3-Suite](https://github.com/lunenk/DL3-Suite)의 통합 설치 USB에도 드라이브 홈이 들어 있습니다(통합 설치 1.1.0에는 드라이브 홈 1.1.0). 그 안내를 따르면 함께 설치됩니다.
 
 **드라이브 홈만 설치하는 경우.**
 
-1. [`DL3-DriveHome-1.0.4-USB.zip`](https://github.com/lunenk/DL3-DriveHome/releases/latest)을 내려받습니다.
+1. [`DL3-DriveHome-1.1.0-USB.zip`](https://github.com/lunenk/DL3-DriveHome/releases/latest)을 내려받습니다.
 2. ZIP 파일을 FAT32로 포맷한 USB의 **맨 위 경로(최상위)** 에 압축 해제합니다. USB를 열었을 때 `NEMESIS.data`와 `packages`가 바로 보여야 합니다.
 3. 주차한 상태에서 USB를 꽂고, NEMESIS의 USB 패키지 목록에서 **드라이브 홈**을 설치합니다.
 4. 설치 후 홈 버튼을 누르면 홈 화면 선택 창이 뜹니다. **드라이브 홈**을 고르고 **항상**을 누릅니다.

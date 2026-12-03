@@ -4,7 +4,7 @@ name: Drive Home APK
 # (the copy kept in the private lunenk/DL3-signing-keys repository); a build without it is not signed.
 on:
   push:
-    branches: [main, "claude/**"]
+    branches: [main, "codex/**", "claude/**"]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -28,10 +28,13 @@ jobs:
           set -eu
           export PLATFORM_JAR="$ANDROID_HOME/platforms/android-19/android.jar"
           mkdir -p "$RUNNER_TEMP/checks"
-          javac -encoding UTF-8 -cp "$PLATFORM_JAR" -d "$RUNNER_TEMP/checks" src/kr/drive/home/{ApStatus,ClockFormat,Briefing,PhoneState,StartupNotice,SplitScreen}.java checks/*.java
-          for check in ApStatusCheck ClockFormatCheck BriefingCheck PhoneStateCheck StartupNoticeCheck SplitScreenCheck; do
+          javac -encoding UTF-8 -cp "$PLATFORM_JAR" -d "$RUNNER_TEMP/checks" src/kr/drive/home/*.java checks/*.java
+          for file in checks/*Check.java; do
+              check=$(basename "$file" .java)
               java -cp "$RUNNER_TEMP/checks:$PLATFORM_JAR" "kr.drive.home.$check"
           done
+      - name: Projection launch and fallback
+        run: PLATFORM_JAR="$ANDROID_HOME/platforms/android-19/android.jar" python3 tests/projection_entry_test.py
       - name: Build and sign the APK
         env:
           KEYSTORE_B64: ${{ secrets.DRIVE_HOME_KEYSTORE_B64 }}
@@ -41,11 +44,8 @@ jobs:
           export BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
           export DEBUG_KEYSTORE="$RUNNER_TEMP/drive-home.keystore"
           if [ -z "$KEYSTORE_B64" ]; then
-            # No secret: build with a throwaway key so an agent can re-sign it with the private key repo's
-            # tools/resign_apk.py (AGENTS.md). [commit-apk] commits it as out/DriveHome-ci-unsigned.apk.
-            echo "::warning::DRIVE_HOME_KEYSTORE_B64 is not set; building with a throwaway key (re-sign before release)."
-            bash android-launcher/build.sh
-            mv android-launcher/out/DriveHome-debug.apk android-launcher/out/DriveHome-ci-unsigned.apk
+            echo "::notice::No signing secret; compile unsigned without creating a key."
+            BUILD_UNSIGNED=1 bash android-launcher/build.sh
             sha256sum android-launcher/out/DriveHome-ci-unsigned.apk
             echo "UNSIGNED=1" >> "$GITHUB_ENV"
             exit 0
@@ -68,7 +68,7 @@ jobs:
           git add android-launcher/out/DriveHome-debug.apk
           git commit -m "Drive Home: APK built by CI run $GITHUB_RUN_ID from $GITHUB_SHA" || exit 0
           git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${GITHUB_REF_NAME}"
-      - name: Commit the throwaway-key APK for re-signing
+      - name: Commit the unsigned APK for re-signing
         if: env.UNSIGNED == '1' && github.event_name == 'push' && contains(github.event.head_commit.message, '[commit-apk]')
         env:
           GH_TOKEN: ${{ github.token }}
@@ -77,10 +77,35 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f android-launcher/out/DriveHome-ci-unsigned.apk
-          git commit -m "Drive Home: throwaway-key APK built by CI run $GITHUB_RUN_ID from $GITHUB_SHA (re-sign before release)" || exit 0
+          git commit -m "Drive Home: unsigned APK built by CI run $GITHUB_RUN_ID from $GITHUB_SHA (sign before release)" || exit 0
           git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${GITHUB_REF_NAME}"
       - uses: actions/upload-artifact@v4
         if: env.SIGNED == '1'
         with:
           name: DriveHome
           path: android-launcher/out/DriveHome-debug.apk
+
+  native-screens:
+    needs: apk
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Verify native views on Android 4.4
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 19
+          target: default
+          arch: x86
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -writable-system -skin 1280x456
+          disable-animations: true
+          script: python3 tests/native_screens.py native-screens
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: DriveHome-native-screens
+          path: native-screens

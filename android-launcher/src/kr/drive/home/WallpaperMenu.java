@@ -59,7 +59,7 @@ final class WallpaperMenu {
     void show(final Wallpaper selected, final boolean use24Hour, final boolean stockAp, final boolean safetyAuto) {
         final Dialog dialog = newDialog("런처 메뉴");
         LinearLayout panel = panel(dialog, "런처 메뉴");
-        TextView wallpapers = button("배경화면", false);
+        TextView wallpapers = button("배경화면 변경", false);
         wallpapers.setGravity(Gravity.CENTER_VERTICAL | Gravity.LEFT);
         wallpapers.setPadding(px(18), 0, px(18), 0);
         panel.addView(wallpapers, new LinearLayout.LayoutParams(MATCH, px(56)));
@@ -254,70 +254,115 @@ final class WallpaperMenu {
     }
 
     private void choose(final Wallpaper initial, final Dialog menu) {
-        final Dialog dialog = newDialog("배경화면 선택");
-        LinearLayout panel = panel(dialog, "배경화면 선택");
-        final Wallpaper[] options = Wallpaper.values();
-        final Wallpaper[] pending = {initial};
-        final FrameLayout[] tiles = new FrameLayout[options.length];
-        final View[] marks = new View[options.length];
-        LinearLayout row = null;
-        for (int idx = 0; idx < options.length; idx++) {
-            final int index = idx;
-            if (idx % 2 == 0) {
-                row = new LinearLayout(context);
-                LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(MATCH, px(104));
-                rp.topMargin = idx == 0 ? 0 : px(10);
-                panel.addView(row, rp);
+        final Dialog dialog = newDialog("배경화면 변경");
+        final java.util.ArrayList<Wallpaper> path = new java.util.ArrayList<Wallpaper>();
+        path.add(Wallpaper.root(context));
+        final LinearLayout body = panel(dialog, "");
+        body.removeAllViews();
+        LinearLayout header = new LinearLayout(context);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        final TextView title = text("", 23, semibold);
+        title.setSingleLine(true);
+        title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        header.addView(title, new LinearLayout.LayoutParams(0, MATCH, 1f));
+        TextView back = button("‹ 뒤로", false);
+        back.setBackground(control(0xff443d30, 0xffb09a6f, 22));
+        header.addView(back, new LinearLayout.LayoutParams(px(86), px(44)));
+        TextView close = button("× 닫기", false);
+        close.setBackground(control(0xff483338, 0xffbb8587, 22));
+        LinearLayout.LayoutParams closeParams = new LinearLayout.LayoutParams(px(86), px(44));
+        closeParams.leftMargin = px(8);
+        header.addView(close, closeParams);
+        body.addView(header, new LinearLayout.LayoutParams(MATCH, px(48)));
+        final android.widget.GridView grid = new android.widget.GridView(context);
+        grid.setNumColumns(2);
+        grid.setHorizontalSpacing(px(10));
+        grid.setVerticalSpacing(px(10));
+        LinearLayout.LayoutParams viewport = new LinearLayout.LayoutParams(MATCH, px(218));
+        viewport.topMargin = px(10);
+        body.addView(grid, viewport);
+        final TextView empty = text("차량 미확인", 20, regular);
+        empty.setGravity(Gravity.CENTER);
+        body.addView(empty, new LinearLayout.LayoutParams(MATCH, px(100)));
+        final TextView apply = button("적용", true);
+        LinearLayout.LayoutParams footer = new LinearLayout.LayoutParams(px(118), px(44));
+        footer.gravity = Gravity.RIGHT;
+        footer.topMargin = px(8);
+        body.addView(apply, footer);
+        class Directory extends android.widget.BaseAdapter {
+            Wallpaper folder, pending;
+            void refresh() {
+                folder = path.get(path.size() - 1);
+                title.setText(folder.title);
+                pending = folder.children.contains(initial) ? initial : null;
+                boolean hasImages = !folder.children.isEmpty() && !folder.children.get(0).folder;
+                apply.setVisibility(hasImages ? View.VISIBLE : View.INVISIBLE);
+                apply.setEnabled(pending != null);
+                empty.setVisibility(folder.children.isEmpty() ? View.VISIBLE : View.GONE);
+                grid.setVisibility(folder.children.isEmpty() ? View.GONE : View.VISIBLE);
+                notifyDataSetChanged();
+                grid.setSelection(0);
             }
-            FrameLayout tile = new FrameLayout(context);
-            tile.setPadding(px(3), px(3), px(3), px(3));
-            tile.setFocusable(true);
-            tile.setClickable(true);
-            tiles[idx] = tile;
-            LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, MATCH, 1f);
-            tp.leftMargin = idx % 2 == 0 ? 0 : px(10);
-            row.addView(tile, tp);
-
-            ImageView preview = new ImageView(context);
-            preview.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            preview.setImageResource(options[idx].drawable(context, true));
-            preview.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            tile.addView(preview, new FrameLayout.LayoutParams(MATCH, MATCH));
-
-            TextView caption = text(options[idx].title, 19, semibold);
-            caption.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                    new int[] {0x00101924, 0xe50a1119}));
-            caption.setGravity(Gravity.LEFT | Gravity.BOTTOM);
-            caption.setPadding(px(13), 0, px(38), px(7));
-            caption.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            tile.addView(caption, new FrameLayout.LayoutParams(MATCH, px(43), Gravity.BOTTOM));
-
-            View mark = new View(context);
-            mark.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            GradientDrawable dot = new GradientDrawable();
-            dot.setShape(GradientDrawable.OVAL);
-            dot.setColor(ACCENT);
-            dot.setStroke(px(2), PANEL);
-            mark.setBackground(dot);
-            FrameLayout.LayoutParams mp = new FrameLayout.LayoutParams(px(14), px(14), Gravity.RIGHT | Gravity.BOTTOM);
-            mp.rightMargin = px(13);
-            mp.bottomMargin = px(13);
-            tile.addView(mark, mp);
-            marks[idx] = mark;
-            select(tile, mark, options[idx], options[idx] == initial);
-            tile.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View view) {
-                    pending[0] = options[index];
-                    for (int i = 0; i < tiles.length; i++) select(tiles[i], marks[i], options[i], i == index);
+            public int getCount() { return folder.children.size(); }
+            public Wallpaper getItem(int i) { return folder.children.get(i); }
+            public long getItemId(int i) { return i; }
+            public View getView(int i, View recycled, android.view.ViewGroup parent) {
+                FrameLayout tile = (FrameLayout)recycled;
+                if (tile == null) {
+                    tile = new FrameLayout(context);
+                    tile.setLayoutParams(new android.widget.AbsListView.LayoutParams(MATCH, px(104)));
+                    tile.setPadding(px(3), px(3), px(3), px(3));
+                    ImageView photo = new ImageView(context);
+                    photo.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                    tile.addView(photo, new FrameLayout.LayoutParams(MATCH, MATCH));
+                    TextView caption = text("", 19, semibold);
+                    caption.setGravity(Gravity.BOTTOM | Gravity.LEFT);
+                    caption.setPadding(px(13), 0, px(12), px(7));
+                    caption.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                            new int[]{0x00101924, 0xe50a1119}));
+                    tile.addView(caption, new FrameLayout.LayoutParams(MATCH, px(43), Gravity.BOTTOM));
                 }
-            });
+                Wallpaper item = getItem(i);
+                Wallpaper cover = item.id.equals("defaults") ? initial : item;
+                ((ImageView)tile.getChildAt(0)).setImageResource(cover.drawable(context, true));
+                boolean selected = !item.folder && item == pending;
+                ((TextView)tile.getChildAt(1)).setText(item.title + (selected ? "  ✓" : ""));
+                tile.setBackground(control(SURFACE, selected ? ACCENT : EDGE, 6));
+                tile.setContentDescription(item.title + (selected ? ", 선택됨" : ""));
+                return tile;
+            }
+            void up() {
+                if (path.size() == 1) dialog.dismiss();
+                else { path.remove(path.size() - 1); refresh(); }
+            }
         }
-
-        actions(panel, dialog, new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                dialog.dismiss();
-                menu.dismiss();
-                if (pending[0] != null) listener.apply(pending[0]);
+        final Directory directory = new Directory();
+        directory.refresh();
+        grid.setAdapter(directory);
+        grid.setOnItemClickListener(new android.widget.AdapterView.OnItemClickListener() {
+            public void onItemClick(android.widget.AdapterView<?> parent, View tile, int index, long id) {
+                Wallpaper item = directory.getItem(index);
+                if (item.folder) { path.add(item); directory.refresh(); }
+                else { directory.pending = item; apply.setEnabled(true); directory.notifyDataSetChanged(); }
+            }
+        });
+        back.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { directory.up(); } });
+        close.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { dialog.dismiss(); menu.dismiss(); }
+        });
+        dialog.setOnKeyListener(new android.content.DialogInterface.OnKeyListener() {
+            public boolean onKey(android.content.DialogInterface d, int key, android.view.KeyEvent event) {
+                if (key != android.view.KeyEvent.KEYCODE_BACK) return false;
+                if (event.getAction() == android.view.KeyEvent.ACTION_UP) directory.up();
+                return true;
+            }
+        });
+        apply.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                if (directory.pending != null) {
+                    listener.apply(directory.pending);
+                    dialog.dismiss(); menu.dismiss();
+                }
             }
         });
         present(dialog, 678);
@@ -339,13 +384,6 @@ final class WallpaperMenu {
         ap.leftMargin = px(9);
         footer.addView(apply, ap);
         apply.setOnClickListener(confirm);
-    }
-
-    private void select(FrameLayout tile, View mark, Wallpaper item, boolean selected) {
-        tile.setSelected(selected);
-        tile.setBackground(control(selected ? ACCENT : EDGE, selected ? ACCENT : EDGE, 0));
-        tile.setContentDescription(item.title + (selected ? ", 선택됨" : ""));
-        mark.setVisibility(selected ? View.VISIBLE : View.GONE);
     }
 
     private Dialog newDialog(String title) {
