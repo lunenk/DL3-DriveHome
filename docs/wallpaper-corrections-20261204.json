@@ -1,0 +1,82 @@
+{
+  "date": "2026-12-04",
+  "tool": "built-in ImageGen",
+  "status": "included-by-user-instruction-in-suite-prerelease",
+  "originalApprovalRecordSha256": "5c60c957e624b539ffb6b6124da0d9c313fd154eea44830b46c516d81e3d2695",
+  "originalApprovalRecordUnchanged": true,
+  "note": "2026-12-04 사용자 지시로 교정된 DL3 9장만 Suite 프리릴리즈에 포함. 과거 승인 기록을 대체하지 않음. KP/후면 시안 미포함.",
+  "images": [
+    {
+      "id": "dl3_2023_hev_a",
+      "originalSha256": "9779df3efe06f010777664a7fd9da153f5bae7d9cd52065f473d6986d5910f85",
+      "correctedSha256": "4e48fa9b31bfce522885874f7a824008fcd3da1d358cb01372660d1a0f02b3e3",
+      "thumbnailSha256": "4b0f86292abc92e25440af496adf91ec3343010a6bfa9e3eeddc1f2f6685f402",
+      "generated": "dl3_2023_hev_a-v2.png",
+      "generatedSha256": "7d971032af122c45b2d2f7c212afcb058e5f334cacda2081bdeecde4f1c9ca66"
+    },
+    {
+      "id": "dl3_2023_hev_b",
+      "originalSha256": "3be689e2de2860140ec26c3df260495812f92ffe6e8f64c4a364be8d7658d15b",
+      "correctedSha256": "2dcb2ed1cea0408e170c90889288efbec358ae889a3c67795c63a2f34ebc3201",
+      "thumbnailSha256": "b80e58a2197acfcefca6e57ebf6efbade259ef37de72bdb5b6ab1456e44a1c3c",
+      "generated": "dl3_2023_hev_b-v2.png",
+      "generatedSha256": "714f65f05178a845a31ea980fcbdd4f220237804ff12fe30f1c796b182f3fc30"
+    },
+    {
+      "id": "dl3_2023_hev_c",
+      "originalSha256": "667686e45832c932de0f7b7d4e185d7302f49b7c81a1d6cd6cf41f42bd9d3242",
+      "correctedSha256": "c162b6d1333219024dc85026e706ac1a3510f78da3de2187c6e94afedeac5005",
+      "thumbnailSha256": "1deb1ab07a9953daef705bb2163dda7af2714de12c6010fbe827737c4580d641",
+      "generated": "dl3_2023_hev_c-v2.png",
+      "generatedSha256": "06acbec1c46e559c6fa7f367729cab89364afd70dbc4ec4b87eaf7b1bc9e1802"
+    },
+    {
+      "id": "dl3_2023_gas_a",
+      "originalSha256": "00166b23c8fdd9e6537852c8484eb9180ba0c7e37759a563ffc7e16580028c33",
+      "correctedSha256": "ad8bc1c8a3db9ed30151ef6fa00d02a0c40c59ca51d6feca95d043fe0cfa5d1a",
+      "thumbnailSha256": "b8bed68569bd9c8f5511a6f1ad1eb5ca82e7c773c7810702676d850489a161c0",
+      "generated": "dl3_2023_gas_a.png",
+      "generatedSha256": "d69b71c68382b1feff79c37811499bb65da3b7693a73976ab3fd6998020bfad9"
+    },
+    {
+      "id": "dl3_2023_gas_b",
+      "originalSha256": "c603d9b89dfb6e7454b7608be7eddc7798f378d84d55f9465e3137cbdf6d7f69",
+      "correctedSha256": "302d604bd9eb76a4deef241654aaa32d81ccabe02f14e71952fb63c238cf48c4",
+      "thumbnailSha256": "2e27bc344401402238a483b8b37ab0a5f691b98c98fe4b84c4d6bda0a628eee9",
+      "generated": "dl3_2023_gas_b.png",
+      "generatedSha256": "c44ad88d0c23e24962ea65263792c132e71b2fb4a260565a59cf03a21bb580f0"
+    },
+    {
+      "id": "dl3_2023_gas_c",
+      "originalSha256": "d88d86e43ac5c42006115d5698318588fad8ca73bed64335bc9fe5283ceb8f3a",
+      "correctedSha256": "453ab24007382191d62dcb6ea23b9ce8f4685b019364186bbb37a64c52f0055e",
+      "thumbnailSha256": "ca954308c4f3d1c1d3fc57dc673dff0fa98211c3ccad6036ed319b6a2aa4f666",
+      "generated": "dl3_2023_gas_c.png",
+      "generatedSha256": "71d14afe77901831e214137c6f44375fbd0d33a5558a5681b1da2963662f5a8d"
+    },
+    {
+      "id": "dl3_2023_turbo_a",
+      "originalSha256": "059d3de3a2a77a6e47c0f494d4a7bd52da40b0a91538dbd1c435949559daf92a",
+      "correctedSha256": "eb1f501124ae2920bfafe94c0ad88262ddc77b1e2a9ab72e1ecc5d55d06b2174",
+      "thumbnailSha256": "6fad58a4e4f50d9c6a72cda40e379428542713d8b5186e8999bae281153d6f45",
+      "generated": "dl3_2023_turbo_a.png",
+      "generatedSha256": "bba93f7ee93453142c314c635dd56eb79b325cc40f623058cdec9d0b05d8d559"
+    },
+    {
+      "id": "dl3_2023_turbo_b",
+      "originalSha256": "f91c6b20680c9fb447f5885e9856f0f051effb9fcc124c3fef6f8e013f81c260",
+      "correctedSha256": "934f8ac8d8a3619281f8f1136987d0083a495c5c5e9aa263281e11f4df9ee60b",
+      "thumbnailSha256": "92890e96e6282d460db9a79e8be29763dd9111773a169eb89587e7419ffa2c84",
+      "generated": "dl3_2023_turbo_b.png",
+      "generatedSha256": "ce2888f17529dad58ef1dbb2b7ff594b0a196c32b5732ec6e00e0ef491309456"
+    },
+    {
+      "id": "dl3_2023_turbo_c",
+      "originalSha256": "642e1e3506e1a9ff2c199d367086c74c8c11ed4c45d066663e88ddbe28efd8c2",
+      "correctedSha256": "cbbfd8bec560a174b92ef0e2e0a47de7c15d876331cbabfd49fcbe64a2ff20cb",
+      "thumbnailSha256": "66a172361113065a04ede0b549956dcf694fb028bc05da4b5549be2b926ac79b",
+      "generated": "dl3_2023_turbo_c.png",
+      "generatedSha256": "f65a237a0872e7bc888f096ce478373775cd5da3f2b55cef8d14e9c417b5b869"
+    }
+  ]
+}
